@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keep your nights safe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A3A3B8}a:hover{color:#F4F4F8}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E1A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8; display: flex; flex-direction: column; padding: 140px 28px 40px">
+
+  <svg role="img" aria-label="Three nights stored on your phone" width="96" height="96" viewBox="0 0 96 96">
+    <rect x="26" y="8" width="44" height="80" rx="10" fill="none" stroke="#C9C9DA" stroke-width="2"></rect>
+    <circle cx="38" cy="48" r="4" fill="{{did}}"></circle>
+    <circle cx="48" cy="48" r="4" fill="{{did}}"></circle>
+    <circle cx="58" cy="48" r="4" fill="{{did}}"></circle>
+  </svg>
+
+  <h1 style="margin: 40px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; line-height: 1.2">Keep your<br>3 nights safe.</h1>
+  <p style="margin: 12px 0 0; font-size: 16px; line-height: 1.45; color: #A3A3B8">Right now they live only on this phone.</p>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+    <a href="Connect2.dc.html" style="min-height: 54px; display: flex; align-items: center; justify-content: center; border-radius: 28px; background: #F4F4F8; color: #0E0E1A; text-decoration: none; font-size: 16px; font-weight: 600">Continue with Apple</a>
+    <a href="Connect2.dc.html" style="min-height: 54px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 28px; border: 1.5px solid #2E2E48; color: #F4F4F8; text-decoration: none; font-size: 16px; font-weight: 600">Continue with Google</a>
+    <div style="margin-top: 6px; display: flex; justify-content: space-between">
+      <a href="Connect2.dc.html" style="min-height: 44px; display: flex; align-items: center; text-decoration: none; font-size: 15px">Use email</a>
+      <a href="Progress.dc.html" style="min-height: 44px; display: flex; align-items: center; text-decoration: none; font-size: 15px">Not now</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"did":{"editor":"color","default":"#5EE6A8","options":["#5EE6A8","#7CC7FF","#C3F25C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { did: this.props.did ?? '#5EE6A8' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delete a habit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A3A3B8}a:hover{color:#F4F4F8}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #0E0E1A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8">
+
+  <div aria-hidden="true" style="padding: 56px 28px 0; display: flex; flex-direction: column">
+    <span style="width: 44px; height: 44px"></span>
+    <span style="margin-top: 28px; font-size: 13px; color: #7A7A94">Habit</span>
+    <span style="margin-top: 6px; padding-bottom: 12px; border-bottom: 1.5px solid #2E2E48; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700">Read 20 minutes</span>
+    <span style="margin-top: 44px; font-size: 13px; color: #7A7A94">How often</span>
+    <span style="margin-top: 12px; font-size: 14px; color: #C9C9DA">Weekdays · 9:00 PM</span>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(5,5,12,0.72)"></div>
+
+  <section role="dialog" aria-modal="true" aria-labelledby="del-title" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 14px 28px 40px; border-radius: 32px 32px 0 0; background: #1A1A2B; display: flex; flex-direction: column">
+    <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #3A3A52"></span>
+
+    <h1 id="del-title" style="margin: 28px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.25">Delete “Read 20 minutes”?</h1>
+    <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: #A3A3B8">It leaves Today and your nightly check-in, and its 34 nights of history are deleted. This can’t be undone.</p>
+
+    <div style="margin-top: 20px; display: flex; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #23233A">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9C9EE" stroke-width="1.8" stroke-linecap="round" style="flex-shrink: 0; margin-top: 1px"><path d="M9 6v12M15 6v12"></path></svg>
+      <span style="font-size: 14px; line-height: 1.45; color: #DCDCF5">Need a break instead? Pausing stops the reminder and keeps every night you’ve done.</span>
+    </div>
+
+    <a href="Habits.dc.html" style="margin-top: 28px; display: block; text-align: center; text-decoration: none; padding: 17px; border-radius: 28px; background: {{missed}}; color: #0E0E1A; font-weight: 600; font-size: 16px">Delete habit</a>
+    <a href="Habits.dc.html" style="margin-top: 10px; display: block; text-align: center; text-decoration: none; padding: 15px; border-radius: 28px; border: 1.5px solid #3A3A52; color: #F4F4F8; font-weight: 600; font-size: 16px">Pause instead</a>
+    <a href="EditHabit.dc.html" style="margin-top: 6px; min-height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px">Cancel</a>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"missed":{"editor":"color","default":"#FF8A5C","options":["#FF8A5C","#FF6B8B","#FFB347"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { missed: this.props.missed ?? '#FF8A5C' };
+  }
+}
+</script>
+</body>
+</html>

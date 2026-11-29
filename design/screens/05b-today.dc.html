@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A3A3B8}a:hover{color:#F4F4F8}
+@keyframes breathe{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(94,230,168,0)}50%{transform:scale(1.02);box-shadow:0 0 28px 2px rgba(94,230,168,0.18)}}
+@keyframes sunpulse{0%,100%{opacity:0.12}50%{opacity:0.24}}
+.breathe{animation:breathe 4.5s ease-in-out infinite}
+.sunglow{animation:sunpulse 4.5s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.breathe,.sunglow{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E1A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8; display: flex; flex-direction: column">
+  <main style="flex-grow: 1; display: flex; flex-direction: column; padding: 64px 28px 16px; overflow: hidden">
+
+    <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700">Friday, 27 Nov</h1>
+        <p role="status" style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: {{subColor}}"><sc-if value="{{offline}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #FFB347"></span></sc-if>{{sub}}</p>
+      </div>
+      <div aria-hidden="{{miniHidden}}" style="position: relative; width: 56px; height: 56px; flex-shrink: 0; opacity: {{miniO}}; transform: scale({{miniS}}); transform-origin: 100% 50%">
+        <svg role="img" aria-label="Day 12" width="56" height="56" viewBox="0 0 56 56">
+          <defs><clipPath id="miniClip"><circle cx="28" cy="28" r="26"></circle></clipPath></defs>
+          <g clip-path="url(#miniClip)">
+            <rect x="0" y="0" width="56" height="56" fill="#1A1B45"></rect>
+            <circle cx="40" cy="18" r="7" fill="#FFC46B"></circle>
+            <path d="M0,40 L14,30 L22,35 L32,18 L44,32 L56,28 L56,56 L0,56 Z" fill="#3A3B86"></path>
+            <path d="M0,50 L18,42 L30,47 L44,40 L56,45 L56,56 L0,56 Z" fill="#26275E"></path>
+          </g>
+          <circle cx="28" cy="28" r="26.5" fill="none" stroke="{{did}}" stroke-width="2"></circle>
+        </svg>
+        <span style="position: absolute; left: 0; right: 0; bottom: -2px; display: flex; justify-content: center">
+          <span style="padding: 1px 7px; border-radius: 9px; background: {{did}}; color: #0E0E1A; font-size: 10px; font-weight: 700">Day 12</span>
+        </span>
+      </div>
+    </header>
+
+    <div tabindex="0" aria-label="Today" onScroll="{{onScroll}}" style="margin-top: 20px; flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: none">
+      <section aria-label="Day 12" style="position: relative; z-index: 2; height: {{heroH}}px; margin-bottom: {{heroGap}}px">
+        <div style="position: absolute; inset: 0; border-radius: {{heroR}}px; overflow: hidden; background: #1A1B45; opacity: {{heroO}}; transform: translateY({{heroY}}px) scale({{heroS}}); transform-origin: 100% 0%">
+          <svg role="img" aria-label="Day 12: two-thirds of the way up the trail, with the sun up behind the mountain." width="334" height="230" viewBox="0 0 334 230" style="display: block; width: 100%; height: 230px" preserveAspectRatio="xMidYMid slice">
+            <circle class="sunglow" cx="236" cy="86" r="62" fill="#FFC46B" opacity="0.14"></circle>
+            <circle cx="236" cy="86" r="34" fill="#FFC46B"></circle>
+            <path d="M0,150 L70,104 L118,130 L186,46 L246,120 L290,92 L334,112 L334,230 L0,230 Z" fill="#3A3B86"></path>
+            <path d="M186,46 L210,76 L198,74 L186,88 L176,72 L166,74 Z" fill="#F4F4F8" opacity="0.85"></path>
+            <path d="M0,196 L80,150 L150,178 L222,136 L282,166 L334,148 L334,230 L0,230 Z" fill="#26275E"></path>
+            <polyline points="136,160 156,132 172,100 186,62" fill="none" stroke="#8C8CD0" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round"></polyline>
+            <polyline points="30,214 70,198 108,182 136,160" fill="none" stroke="{{did}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <circle cx="30" cy="214" r="6" fill="{{did}}"></circle>
+            <circle cx="70" cy="198" r="6" fill="{{did}}"></circle>
+            <circle cx="108" cy="182" r="6" fill="{{did}}"></circle>
+            <circle cx="136" cy="160" r="17" fill="{{did}}" opacity="0.22"></circle>
+            <circle cx="136" cy="160" r="9" fill="{{did}}" stroke="#1A1B45" stroke-width="3"></circle>
+            <circle cx="156" cy="132" r="5" fill="#1A1B45" stroke="#8C8CD0" stroke-width="2"></circle>
+            <circle cx="172" cy="100" r="5" fill="#1A1B45" stroke="#8C8CD0" stroke-width="2"></circle>
+            <line x1="186" y1="46" x2="186" y2="16" stroke="#F4F4F8" stroke-width="2.5" stroke-linecap="round"></line>
+            <path d="M186,16 L210,24 L186,32 Z" fill="{{did}}"></path>
+          </svg>
+          <span style="position: absolute; left: 20px; top: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; line-height: 1">Day 12</span><span style="font-size: 13px; color: #C9C9EE">of showing up</span></span>
+        </div>
+      </section>
+
+      <h2 style="margin: 0 0 10px; font-size: 13px; font-weight: 600; color: #A3A3B8">Today</h2>
+      <ul style="list-style: none; margin: 0; padding: 0 0 24px; display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{items}}" as="r" hint-placeholder-count="3">
+        <li style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: #15152A">
+          <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: {{r.tint}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{r.color}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg>
+          </span>
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+            <span style="font-size: 16px; font-weight: 600">{{r.name}}</span>
+            <span style="font-size: 13px; color: #A3A3B8">{{r.why}}</span>
+          </span>
+          <span style="font-size: 12px; color: #7A7A94; white-space: nowrap">{{r.when}}</span>
+        </li>
+      </sc-for>
+      </ul>
+    </div>
+
+    <div class="breathe" role="timer" aria-label="Check-in at 9:30 PM, {{left}} to go" style="position: relative; flex-shrink: 0; margin-top: 12px; min-height: 46px; border-radius: 23px; overflow: hidden; background: #15152A; border: 1px solid #26264A">
+      <div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 0; width: {{pct}}%; background: {{did}}; opacity: 0.16"></div>
+      <div style="position: relative; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 18px">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{did}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <span style="flex-grow: 1; font-size: 15px; font-weight: 600">Check-in at 9:30</span>
+        <span style="font-size: 13px; color: #A3A3B8">in {{left}}</span>
+      </div>
+    </div>
+  </main>
+
+  <nav aria-label="Main" style="display: flex; justify-content: space-around; padding: 10px 16px 30px; background: #0E0E1A">
+    <a href="Today.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; padding: 6px; text-decoration: none; font-size: 11px; font-weight: 600; color: #F4F4F8">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      Today
+    </a>
+    <a href="Progress.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; padding: 6px; text-decoration: none; font-size: 11px; font-weight: 600; color: #7A7A94">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"></path><path d="M14 7h6v6"></path></svg>
+      Progress
+    </a>
+    <a href="Habits.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; padding: 6px; text-decoration: none; font-size: 11px; font-weight: 600; color: #7A7A94">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg>
+      Habits
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"did":{"editor":"color","default":"#5EE6A8","options":["#5EE6A8","#7CC7FF","#C3F25C"]},"offline":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() { this.tick = setInterval(() => this.forceUpdate(), 30000); }
+  componentWillUnmount() { clearInterval(this.tick); }
+  renderVals() {
+    const now = new Date();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    const start = 6 * 60, target = 21 * 60 + 30;
+    const pct = Math.max(2, Math.min(100, Math.round(((mins - start) / (target - start)) * 100)));
+    const rem = Math.max(0, target - mins);
+    const left = rem === 0 ? '0m' : (Math.floor(rem / 60) ? Math.floor(rem / 60) + 'h ' : '') + (rem % 60) + 'm';
+    const list = this.allItems();
+    const n = list.length;
+    const offline = this.props.offline ?? false;
+    const y = (this.state && this.state.y) || 0;
+    const p = Math.min(1, y / 200);
+    const o = Math.max(0, Math.min(1, (p - 0.5) / 0.5));
+    return {
+      pct,
+      left,
+      did: this.props.did ?? '#5EE6A8',
+      items: list.slice(0, n),
+      offline,
+      sub: offline ? '2 nights waiting to sync' : 'Seven things to keep in mind today.',
+      subColor: offline ? '#FFB347' : '#A3A3B8',
+      onScroll: (e) => { const y = e.currentTarget.scrollTop; if (Math.abs(y - ((this.state && this.state.y) || 0)) > 1 || y === 0) this.setState({ y }); },
+      heroH: 230,
+      heroGap: 24,
+      heroY: Math.round(y * 1.0),
+      heroS: (1 - 0.76 * p).toFixed(3),
+      heroR: Math.round(26 + p * 90),
+      heroO: Math.max(0, 1 - Math.max(0, (p - 0.55) / 0.45)).toFixed(2),
+      miniO: o.toFixed(2),
+      miniS: (0.6 + 0.4 * o).toFixed(3),
+      miniHidden: o < 0.5 ? 'true' : 'false'
+    };
+  }
+  allItems() {
+    return [
+        { name: 'Walk', why: 'Lifts your mood and energy', when: 'Anytime', color: '#4FC3BB', tint: 'rgba(46,140,134,0.18)', icon: 'M12 3.5a1.5 1.5 0 1 0 0 .01M9 21l2-5 3 2v3M8 12l3-4 3 2 2 3' },
+        { name: 'Drink water', why: 'Fewer headaches, steadier focus', when: 'All day', color: '#6FAEF0', tint: 'rgba(58,134,217,0.18)', icon: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z' },
+        { name: 'Call Mum & Dad', why: 'Feel closer to the people you love', when: 'Fridays', color: '#F0A860', tint: 'rgba(217,133,58,0.18)', icon: 'M5 4h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2' },
+        { name: 'Review spending', why: 'No surprises at month end', when: 'Monthly', color: '#B5D66E', tint: 'rgba(143,179,74,0.18)', icon: 'M3 7h18v12H3zM3 11h18M7 15h4' },
+        { name: 'Read 20 minutes', why: 'A quieter mind before bed', when: 'Weekdays', color: '#F0A860', tint: 'rgba(217,133,58,0.18)', icon: 'M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z' },
+        { name: 'Phone down at 10', why: 'Fall asleep sooner', when: 'Tonight', color: '#E089B5', tint: 'rgba(199,90,142,0.18)', icon: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2' },
+        { name: 'Sleep by 11', why: 'Sharper mornings, calmer days', when: 'Tonight', color: '#9D9BF5', tint: 'rgba(101,99,217,0.20)', icon: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' }
+    ];
+  }
+}
+</script>
+</body>
+</html>

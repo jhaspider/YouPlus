@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick your habits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A3A3B8}a:hover{color:#F4F4F8}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E1A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8; display: flex; flex-direction: column; padding: 56px 28px 40px">
+
+  <a href="Onboard1.dc.html" aria-label="Back" style="width: 44px; height: 44px; margin-left: -12px; display: flex; align-items: center; justify-content: center; color: #A3A3B8">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+  </a>
+
+  <h1 style="margin: 12px 0 20px; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">Pick a few</h1>
+
+  <div style="display: flex; flex-direction: column">
+    <sc-for list="{{tiles}}" as="t" hint-placeholder-count="8">
+      <button onClick="{{t.toggle}}" aria-pressed="{{t.pressed}}" style="min-height: 52px; display: flex; align-items: center; gap: 16px; padding: 6px 0; border: 0; background: transparent; color: {{t.text}}; font-family: Inter, system-ui, sans-serif; font-size: 17px; text-align: left; cursor: pointer">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.iconColor}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="{{t.icon}}"></path></svg>
+        <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span>{{t.name}}</span>
+          <sc-if value="{{t.on}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; color: {{did}}">{{t.why}}</span>
+          </sc-if>
+        </span>
+        <span aria-hidden="true" style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid {{t.ring}}; background: {{t.fill}}; display: flex; align-items: center; justify-content: center">
+          <sc-if value="{{t.on}}" hint-placeholder-val="{{ false }}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E0E1A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </sc-if>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+
+  <a href="AddHabit.dc.html" style="margin-top: 8px; min-height: 44px; display: flex; align-items: center; font-size: 15px; text-decoration: none">Something else?</a>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+    <sc-if value="{{tooMany}}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 13px; text-align: center; color: #FFB347">Fewer is easier to keep. Start small?</span>
+    </sc-if>
+    <sc-if value="{{canGo}}" hint-placeholder-val="{{ true }}">
+      <a href="Onboard3.dc.html" style="display: block; text-align: center; text-decoration: none; padding: 17px; border-radius: 28px; background: {{did}}; color: #0E0E1A; font-weight: 600; font-size: 16px">Continue</a>
+    </sc-if>
+    <sc-if value="{{cantGo}}" hint-placeholder-val="{{ false }}">
+      <span aria-disabled="true" style="display: block; text-align: center; padding: 17px; border-radius: 28px; background: #1C1C2E; color: #7A7A94; font-weight: 600; font-size: 16px">Continue</span>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"did":{"editor":"color","default":"#5EE6A8","options":["#5EE6A8","#7CC7FF","#C3F25C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { on: { walk: true, water: true, sleep: true } };
+  }
+  renderVals() {
+    const did = this.props.did ?? '#5EE6A8';
+    const on = this.state.on;
+    const list = [
+      { id: 'walk', name: 'Walk', why: 'Lifts your mood and energy', icon: 'M12 3.5a1.5 1.5 0 1 0 0 .01M9 21l2-5 3 2v3M8 12l3-4 3 2 2 3' },
+      { id: 'water', name: 'Drink water', why: 'Fewer headaches, steadier focus', icon: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z' },
+      { id: 'sleep', name: 'Sleep by 11', why: 'Sharper mornings, calmer days', icon: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' },
+      { id: 'read', name: 'Read', why: 'A quieter mind before bed', icon: 'M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z' },
+      { id: 'phone', name: 'Phone down at night', why: 'Fall asleep sooner', icon: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2' },
+      { id: 'gym', name: 'Work out', why: 'More energy, stronger heart', icon: 'M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12' },
+      { id: 'meditate', name: 'Meditate', why: 'Less stress, more patience', icon: 'M12 4a1.5 1.5 0 1 0 0 .01M4 18c2-1 5-1.5 8-1.5s6 .5 8 1.5M8 14l4-5 4 5' },
+      { id: 'family', name: 'Call family', why: 'Feel closer to the people you love', icon: 'M5 4h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2' }
+    ];
+    const n = list.filter((t) => on[t.id]).length;
+    return {
+      did,
+      canGo: n > 0,
+      cantGo: n === 0,
+      tooMany: n > 5,
+      tiles: list.map((t) => {
+        const sel = !!on[t.id];
+        return {
+          ...t,
+          on: sel,
+          pressed: sel ? 'true' : 'false',
+          ring: sel ? did : '#3A3A52',
+          fill: sel ? did : 'transparent',
+          text: sel ? '#F4F4F8' : '#B8B8CC',
+          iconColor: sel ? '#F4F4F8' : '#7A7A94',
+          toggle: () => this.setState({ on: { ...this.state.on, [t.id]: !this.state.on[t.id] } })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>
