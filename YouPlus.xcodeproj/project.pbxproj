@@ -6,139 +6,30 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		4DB34C9B30BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C6430BC4B0F009221C2 /* Contents.json */; };
-		4DB34C9C30BC4B0F009221C2 /* 07-add-habit.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8930BC4B0F009221C2 /* 07-add-habit.dc.html */; };
-		4DB34C9D30BC4B0F009221C2 /* youplus-lockup-on-dark.png in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7430BC4B0F009221C2 /* youplus-lockup-on-dark.png */; };
-		4DB34C9E30BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C5830BC4B0F009221C2 /* Contents.json */; };
-		4DB34C9F30BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C5A30BC4B0F009221C2 /* Contents.json */; };
-		4DB34CA030BC4B0F009221C2 /* 07b-delete-habit.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8B30BC4B0F009221C2 /* 07b-delete-habit.dc.html */; };
-		4DB34CA130BC4B0F009221C2 /* 2-dots.svg in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C6E30BC4B0F009221C2 /* 2-dots.svg */; };
-		4DB34CA230BC4B0F009221C2 /* 13b-progress-day-1.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C9030BC4B0F009221C2 /* 13b-progress-day-1.dc.html */; };
-		4DB34CA330BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C6230BC4B0F009221C2 /* Contents.json */; };
-		4DB34CA430BC4B0F009221C2 /* L-today-light.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C9430BC4B0F009221C2 /* L-today-light.dc.html */; };
-		4DB34CA530BC4B0F009221C2 /* L-progress-light.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C9330BC4B0F009221C2 /* L-progress-light.dc.html */; };
-		4DB34CA630BC4B0F009221C2 /* youplus-lockup-on-light.png in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7630BC4B0F009221C2 /* youplus-lockup-on-light.png */; };
-		4DB34CA730BC4B0F009221C2 /* 07a-edit-habit.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8A30BC4B0F009221C2 /* 07a-edit-habit.dc.html */; };
-		4DB34CA830BC4B0F009221C2 /* 04-onboarding.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8130BC4B0F009221C2 /* 04-onboarding.dc.html */; };
-		4DB34CA930BC4B0F009221C2 /* L-habits-light.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C9230BC4B0F009221C2 /* L-habits-light.dc.html */; };
-		4DB34CAA30BC4B0F009221C2 /* youplus-wordmark-on-light.svg in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7B30BC4B0F009221C2 /* youplus-wordmark-on-light.svg */; };
-		4DB34CAB30BC4B0F009221C2 /* BUILD-PLAN.md in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C9830BC4B0F009221C2 /* BUILD-PLAN.md */; };
-		4DB34CAC30BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7130BC4B0F009221C2 /* Contents.json */; };
-		4DB34CAD30BC4B0F009221C2 /* SPEC.md in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C9930BC4B0F009221C2 /* SPEC.md */; };
-		4DB34CAE30BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C5E30BC4B0F009221C2 /* Contents.json */; };
-		4DB34CAF30BC4B0F009221C2 /* 05b-today.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8730BC4B0F009221C2 /* 05b-today.dc.html */; };
-		4DB34CB030BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C4830BC4B0F009221C2 /* Contents.json */; };
-		4DB34CB130BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C5630BC4B0F009221C2 /* Contents.json */; };
-		4DB34CB230BC4B0F009221C2 /* 3-plus.svg in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C6F30BC4B0F009221C2 /* 3-plus.svg */; };
-		4DB34CB330BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C4E30BC4B0F009221C2 /* Contents.json */; };
-		4DB34CB430BC4B0F009221C2 /* CLAUDE.md in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C4430BC4B0F009221C2 /* CLAUDE.md */; };
-		4DB34CB530BC4B0F009221C2 /* 1-background.svg in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C6D30BC4B0F009221C2 /* 1-background.svg */; };
-		4DB34CB630BC4B0F009221C2 /* tokens.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C9630BC4B0F009221C2 /* tokens.json */; };
-		4DB34CB730BC4B0F009221C2 /* 02-onboarding.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7F30BC4B0F009221C2 /* 02-onboarding.dc.html */; };
-		4DB34CB830BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C5430BC4B0F009221C2 /* Contents.json */; };
-		4DB34CB930BC4B0F009221C2 /* youplus-wordmark-on-light.png in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7A30BC4B0F009221C2 /* youplus-wordmark-on-light.png */; };
-		4DB34CBA30BC4B0F009221C2 /* 08-check-in.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8C30BC4B0F009221C2 /* 08-check-in.dc.html */; };
-		4DB34CBB30BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C6830BC4B0F009221C2 /* Contents.json */; };
-		4DB34CBC30BC4B0F009221C2 /* 13-progress.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8F30BC4B0F009221C2 /* 13-progress.dc.html */; };
-		4DB34CBD30BC4B0F009221C2 /* 05a-today-day-1.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8630BC4B0F009221C2 /* 05a-today-day-1.dc.html */; };
-		4DB34CBE30BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C5030BC4B0F009221C2 /* Contents.json */; };
-		4DB34CBF30BC4B0F009221C2 /* SpaceGrotesk-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C6B30BC4B0F009221C2 /* SpaceGrotesk-Variable.ttf */; };
-		4DB34CC030BC4B0F009221C2 /* LaunchLogo.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7230BC4B0F009221C2 /* LaunchLogo.pdf */; };
-		4DB34CC130BC4B0F009221C2 /* AppIcon-1024.png in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C4530BC4B0F009221C2 /* AppIcon-1024.png */; };
-		4DB34CC230BC4B0F009221C2 /* AppIcon-1024-dark.png in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C4630BC4B0F009221C2 /* AppIcon-1024-dark.png */; };
-		4DB34CC330BC4B0F009221C2 /* 10-backup-prompt.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8230BC4B0F009221C2 /* 10-backup-prompt.dc.html */; };
-		4DB34CC430BC4B0F009221C2 /* 09a-change-answer.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8E30BC4B0F009221C2 /* 09a-change-answer.dc.html */; };
-		4DB34CC530BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C4A30BC4B0F009221C2 /* Contents.json */; };
-		4DB34CC630BC4B0F009221C2 /* 11-backing-up.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8330BC4B0F009221C2 /* 11-backing-up.dc.html */; };
-		4DB34CC730BC4B0F009221C2 /* 06-habits.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8830BC4B0F009221C2 /* 06-habits.dc.html */; };
-		4DB34CC830BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C5C30BC4B0F009221C2 /* Contents.json */; };
-		4DB34CC930BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C6630BC4B0F009221C2 /* Contents.json */; };
-		4DB34CCA30BC4B0F009221C2 /* L-check-in-light.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C9130BC4B0F009221C2 /* L-check-in-light.dc.html */; };
-		4DB34CCB30BC4B0F009221C2 /* AppIcon-1024-tinted.png in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C4730BC4B0F009221C2 /* AppIcon-1024-tinted.png */; };
-		4DB34CCC30BC4B0F009221C2 /* youplus-wordmark-on-dark.svg in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7930BC4B0F009221C2 /* youplus-wordmark-on-dark.svg */; };
-		4DB34CCD30BC4B0F009221C2 /* 03-onboarding.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8030BC4B0F009221C2 /* 03-onboarding.dc.html */; };
-		4DB34CCE30BC4B0F009221C2 /* youplus-lockup-on-dark.svg in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7530BC4B0F009221C2 /* youplus-lockup-on-dark.svg */; };
-		4DB34CCF30BC4B0F009221C2 /* 01-onboarding.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7E30BC4B0F009221C2 /* 01-onboarding.dc.html */; };
-		4DB34CD030BC4B0F009221C2 /* 12-backed-up.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8430BC4B0F009221C2 /* 12-backed-up.dc.html */; };
-		4DB34CD130BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C6030BC4B0F009221C2 /* Contents.json */; };
-		4DB34CD230BC4B0F009221C2 /* OFL-SpaceGrotesk.txt in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C6A30BC4B0F009221C2 /* OFL-SpaceGrotesk.txt */; };
-		4DB34CD330BC4B0F009221C2 /* youplus-wordmark-on-dark.png in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7830BC4B0F009221C2 /* youplus-wordmark-on-dark.png */; };
-		4DB34CD430BC4B0F009221C2 /* 09-day-done.dc.html in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C8D30BC4B0F009221C2 /* 09-day-done.dc.html */; };
-		4DB34CD530BC4B0F009221C2 /* youplus-lockup-on-light.svg in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C7730BC4B0F009221C2 /* youplus-lockup-on-light.svg */; };
-		4DB34CD630BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C4C30BC4B0F009221C2 /* Contents.json */; };
-		4DB34CD730BC4B0F009221C2 /* Contents.json in Resources */ = {isa = PBXBuildFile; fileRef = 4DB34C5230BC4B0F009221C2 /* Contents.json */; };
-/* End PBXBuildFile section */
+/* Begin PBXContainerItemProxy section */
+		4DB34D0A30BC0423009221C2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4DB34AFA30BC0423009221C2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4DB34B0130BC0423009221C2;
+			remoteInfo = YouPlus;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		4DB34B0230BC0423009221C2 /* YouPlus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YouPlus.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		4DB34C4430BC4B0F009221C2 /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
-		4DB34C4530BC4B0F009221C2 /* AppIcon-1024.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon-1024.png"; sourceTree = "<group>"; };
-		4DB34C4630BC4B0F009221C2 /* AppIcon-1024-dark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon-1024-dark.png"; sourceTree = "<group>"; };
-		4DB34C4730BC4B0F009221C2 /* AppIcon-1024-tinted.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon-1024-tinted.png"; sourceTree = "<group>"; };
-		4DB34C4830BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C4A30BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C4C30BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C4E30BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C5030BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C5230BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C5430BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C5630BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C5830BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C5A30BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C5C30BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C5E30BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C6030BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C6230BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C6430BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C6630BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C6830BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C6A30BC4B0F009221C2 /* OFL-SpaceGrotesk.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-SpaceGrotesk.txt"; sourceTree = "<group>"; };
-		4DB34C6B30BC4B0F009221C2 /* SpaceGrotesk-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SpaceGrotesk-Variable.ttf"; sourceTree = "<group>"; };
-		4DB34C6D30BC4B0F009221C2 /* 1-background.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = "1-background.svg"; sourceTree = "<group>"; };
-		4DB34C6E30BC4B0F009221C2 /* 2-dots.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = "2-dots.svg"; sourceTree = "<group>"; };
-		4DB34C6F30BC4B0F009221C2 /* 3-plus.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = "3-plus.svg"; sourceTree = "<group>"; };
-		4DB34C7130BC4B0F009221C2 /* Contents.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Contents.json; sourceTree = "<group>"; };
-		4DB34C7230BC4B0F009221C2 /* LaunchLogo.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = LaunchLogo.pdf; sourceTree = "<group>"; };
-		4DB34C7430BC4B0F009221C2 /* youplus-lockup-on-dark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "youplus-lockup-on-dark.png"; sourceTree = "<group>"; };
-		4DB34C7530BC4B0F009221C2 /* youplus-lockup-on-dark.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = "youplus-lockup-on-dark.svg"; sourceTree = "<group>"; };
-		4DB34C7630BC4B0F009221C2 /* youplus-lockup-on-light.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "youplus-lockup-on-light.png"; sourceTree = "<group>"; };
-		4DB34C7730BC4B0F009221C2 /* youplus-lockup-on-light.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = "youplus-lockup-on-light.svg"; sourceTree = "<group>"; };
-		4DB34C7830BC4B0F009221C2 /* youplus-wordmark-on-dark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "youplus-wordmark-on-dark.png"; sourceTree = "<group>"; };
-		4DB34C7930BC4B0F009221C2 /* youplus-wordmark-on-dark.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = "youplus-wordmark-on-dark.svg"; sourceTree = "<group>"; };
-		4DB34C7A30BC4B0F009221C2 /* youplus-wordmark-on-light.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "youplus-wordmark-on-light.png"; sourceTree = "<group>"; };
-		4DB34C7B30BC4B0F009221C2 /* youplus-wordmark-on-light.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = "youplus-wordmark-on-light.svg"; sourceTree = "<group>"; };
-		4DB34C7E30BC4B0F009221C2 /* 01-onboarding.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "01-onboarding.dc.html"; sourceTree = "<group>"; };
-		4DB34C7F30BC4B0F009221C2 /* 02-onboarding.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "02-onboarding.dc.html"; sourceTree = "<group>"; };
-		4DB34C8030BC4B0F009221C2 /* 03-onboarding.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "03-onboarding.dc.html"; sourceTree = "<group>"; };
-		4DB34C8130BC4B0F009221C2 /* 04-onboarding.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "04-onboarding.dc.html"; sourceTree = "<group>"; };
-		4DB34C8230BC4B0F009221C2 /* 10-backup-prompt.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "10-backup-prompt.dc.html"; sourceTree = "<group>"; };
-		4DB34C8330BC4B0F009221C2 /* 11-backing-up.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "11-backing-up.dc.html"; sourceTree = "<group>"; };
-		4DB34C8430BC4B0F009221C2 /* 12-backed-up.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "12-backed-up.dc.html"; sourceTree = "<group>"; };
-		4DB34C8630BC4B0F009221C2 /* 05a-today-day-1.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "05a-today-day-1.dc.html"; sourceTree = "<group>"; };
-		4DB34C8730BC4B0F009221C2 /* 05b-today.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "05b-today.dc.html"; sourceTree = "<group>"; };
-		4DB34C8830BC4B0F009221C2 /* 06-habits.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "06-habits.dc.html"; sourceTree = "<group>"; };
-		4DB34C8930BC4B0F009221C2 /* 07-add-habit.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "07-add-habit.dc.html"; sourceTree = "<group>"; };
-		4DB34C8A30BC4B0F009221C2 /* 07a-edit-habit.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "07a-edit-habit.dc.html"; sourceTree = "<group>"; };
-		4DB34C8B30BC4B0F009221C2 /* 07b-delete-habit.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "07b-delete-habit.dc.html"; sourceTree = "<group>"; };
-		4DB34C8C30BC4B0F009221C2 /* 08-check-in.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "08-check-in.dc.html"; sourceTree = "<group>"; };
-		4DB34C8D30BC4B0F009221C2 /* 09-day-done.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "09-day-done.dc.html"; sourceTree = "<group>"; };
-		4DB34C8E30BC4B0F009221C2 /* 09a-change-answer.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "09a-change-answer.dc.html"; sourceTree = "<group>"; };
-		4DB34C8F30BC4B0F009221C2 /* 13-progress.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "13-progress.dc.html"; sourceTree = "<group>"; };
-		4DB34C9030BC4B0F009221C2 /* 13b-progress-day-1.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "13b-progress-day-1.dc.html"; sourceTree = "<group>"; };
-		4DB34C9130BC4B0F009221C2 /* L-check-in-light.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "L-check-in-light.dc.html"; sourceTree = "<group>"; };
-		4DB34C9230BC4B0F009221C2 /* L-habits-light.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "L-habits-light.dc.html"; sourceTree = "<group>"; };
-		4DB34C9330BC4B0F009221C2 /* L-progress-light.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "L-progress-light.dc.html"; sourceTree = "<group>"; };
-		4DB34C9430BC4B0F009221C2 /* L-today-light.dc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "L-today-light.dc.html"; sourceTree = "<group>"; };
-		4DB34C9630BC4B0F009221C2 /* tokens.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = tokens.json; sourceTree = "<group>"; };
-		4DB34C9830BC4B0F009221C2 /* BUILD-PLAN.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "BUILD-PLAN.md"; sourceTree = "<group>"; };
-		4DB34C9930BC4B0F009221C2 /* SPEC.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SPEC.md; sourceTree = "<group>"; };
+		4DB34D0230BC0423009221C2 /* YouPlusTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = YouPlusTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4DB34B0430BC0423009221C2 /* YouPlus */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = YouPlus;
+			sourceTree = "<group>";
+		};
+		4DB34D0530BC0423009221C2 /* YouPlusTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = YouPlusTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -151,16 +42,21 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4DB34D0430BC0423009221C2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		4DB34AF930BC0423009221C2 = {
 			isa = PBXGroup;
 			children = (
-				4DB34C4430BC4B0F009221C2 /* CLAUDE.md */,
-				4DB34C9730BC4B0F009221C2 /* design */,
-				4DB34C9A30BC4B0F009221C2 /* docs */,
 				4DB34B0430BC0423009221C2 /* YouPlus */,
+				4DB34D0530BC0423009221C2 /* YouPlusTests */,
 				4DB34B0330BC0423009221C2 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -169,274 +65,9 @@
 			isa = PBXGroup;
 			children = (
 				4DB34B0230BC0423009221C2 /* YouPlus.app */,
+				4DB34D0230BC0423009221C2 /* YouPlusTests.xctest */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		4DB34C4930BC4B0F009221C2 /* AppIcon.appiconset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C4530BC4B0F009221C2 /* AppIcon-1024.png */,
-				4DB34C4630BC4B0F009221C2 /* AppIcon-1024-dark.png */,
-				4DB34C4730BC4B0F009221C2 /* AppIcon-1024-tinted.png */,
-				4DB34C4830BC4B0F009221C2 /* Contents.json */,
-			);
-			path = AppIcon.appiconset;
-			sourceTree = "<group>";
-		};
-		4DB34C4B30BC4B0F009221C2 /* AppBackground.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C4A30BC4B0F009221C2 /* Contents.json */,
-			);
-			path = AppBackground.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C4D30BC4B0F009221C2 /* Border.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C4C30BC4B0F009221C2 /* Contents.json */,
-			);
-			path = Border.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C4F30BC4B0F009221C2 /* BrandGreen.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C4E30BC4B0F009221C2 /* Contents.json */,
-			);
-			path = BrandGreen.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C5130BC4B0F009221C2 /* BrandNavy.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C5030BC4B0F009221C2 /* Contents.json */,
-			);
-			path = BrandNavy.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C5330BC4B0F009221C2 /* Did.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C5230BC4B0F009221C2 /* Contents.json */,
-			);
-			path = Did.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C5530BC4B0F009221C2 /* Missed.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C5430BC4B0F009221C2 /* Contents.json */,
-			);
-			path = Missed.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C5730BC4B0F009221C2 /* OnDid.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C5630BC4B0F009221C2 /* Contents.json */,
-			);
-			path = OnDid.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C5930BC4B0F009221C2 /* Sun.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C5830BC4B0F009221C2 /* Contents.json */,
-			);
-			path = Sun.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C5B30BC4B0F009221C2 /* Surface.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C5A30BC4B0F009221C2 /* Contents.json */,
-			);
-			path = Surface.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C5D30BC4B0F009221C2 /* SurfaceRaised.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C5C30BC4B0F009221C2 /* Contents.json */,
-			);
-			path = SurfaceRaised.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C5F30BC4B0F009221C2 /* TextPrimary.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C5E30BC4B0F009221C2 /* Contents.json */,
-			);
-			path = TextPrimary.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C6130BC4B0F009221C2 /* TextSecondary.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C6030BC4B0F009221C2 /* Contents.json */,
-			);
-			path = TextSecondary.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C6330BC4B0F009221C2 /* TextTertiary.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C6230BC4B0F009221C2 /* Contents.json */,
-			);
-			path = TextTertiary.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C6530BC4B0F009221C2 /* Track.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C6430BC4B0F009221C2 /* Contents.json */,
-			);
-			path = Track.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C6730BC4B0F009221C2 /* Warning.colorset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C6630BC4B0F009221C2 /* Contents.json */,
-			);
-			path = Warning.colorset;
-			sourceTree = "<group>";
-		};
-		4DB34C6930BC4B0F009221C2 /* Colors */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C4B30BC4B0F009221C2 /* AppBackground.colorset */,
-				4DB34C4D30BC4B0F009221C2 /* Border.colorset */,
-				4DB34C4F30BC4B0F009221C2 /* BrandGreen.colorset */,
-				4DB34C5130BC4B0F009221C2 /* BrandNavy.colorset */,
-				4DB34C5330BC4B0F009221C2 /* Did.colorset */,
-				4DB34C5530BC4B0F009221C2 /* Missed.colorset */,
-				4DB34C5730BC4B0F009221C2 /* OnDid.colorset */,
-				4DB34C5930BC4B0F009221C2 /* Sun.colorset */,
-				4DB34C5B30BC4B0F009221C2 /* Surface.colorset */,
-				4DB34C5D30BC4B0F009221C2 /* SurfaceRaised.colorset */,
-				4DB34C5F30BC4B0F009221C2 /* TextPrimary.colorset */,
-				4DB34C6130BC4B0F009221C2 /* TextSecondary.colorset */,
-				4DB34C6330BC4B0F009221C2 /* TextTertiary.colorset */,
-				4DB34C6530BC4B0F009221C2 /* Track.colorset */,
-				4DB34C6730BC4B0F009221C2 /* Warning.colorset */,
-				4DB34C6830BC4B0F009221C2 /* Contents.json */,
-			);
-			path = Colors;
-			sourceTree = "<group>";
-		};
-		4DB34C6C30BC4B0F009221C2 /* fonts */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C6A30BC4B0F009221C2 /* OFL-SpaceGrotesk.txt */,
-				4DB34C6B30BC4B0F009221C2 /* SpaceGrotesk-Variable.ttf */,
-			);
-			path = fonts;
-			sourceTree = "<group>";
-		};
-		4DB34C7030BC4B0F009221C2 /* icon-composer-layers */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C6D30BC4B0F009221C2 /* 1-background.svg */,
-				4DB34C6E30BC4B0F009221C2 /* 2-dots.svg */,
-				4DB34C6F30BC4B0F009221C2 /* 3-plus.svg */,
-			);
-			path = "icon-composer-layers";
-			sourceTree = "<group>";
-		};
-		4DB34C7330BC4B0F009221C2 /* LaunchLogo.imageset */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C7130BC4B0F009221C2 /* Contents.json */,
-				4DB34C7230BC4B0F009221C2 /* LaunchLogo.pdf */,
-			);
-			path = LaunchLogo.imageset;
-			sourceTree = "<group>";
-		};
-		4DB34C7C30BC4B0F009221C2 /* wordmark */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C7430BC4B0F009221C2 /* youplus-lockup-on-dark.png */,
-				4DB34C7530BC4B0F009221C2 /* youplus-lockup-on-dark.svg */,
-				4DB34C7630BC4B0F009221C2 /* youplus-lockup-on-light.png */,
-				4DB34C7730BC4B0F009221C2 /* youplus-lockup-on-light.svg */,
-				4DB34C7830BC4B0F009221C2 /* youplus-wordmark-on-dark.png */,
-				4DB34C7930BC4B0F009221C2 /* youplus-wordmark-on-dark.svg */,
-				4DB34C7A30BC4B0F009221C2 /* youplus-wordmark-on-light.png */,
-				4DB34C7B30BC4B0F009221C2 /* youplus-wordmark-on-light.svg */,
-			);
-			path = wordmark;
-			sourceTree = "<group>";
-		};
-		4DB34C7D30BC4B0F009221C2 /* brand */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C4930BC4B0F009221C2 /* AppIcon.appiconset */,
-				4DB34C6930BC4B0F009221C2 /* Colors */,
-				4DB34C6C30BC4B0F009221C2 /* fonts */,
-				4DB34C7030BC4B0F009221C2 /* icon-composer-layers */,
-				4DB34C7330BC4B0F009221C2 /* LaunchLogo.imageset */,
-				4DB34C7C30BC4B0F009221C2 /* wordmark */,
-			);
-			path = brand;
-			sourceTree = "<group>";
-		};
-		4DB34C8530BC4B0F009221C2 /* later */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C7E30BC4B0F009221C2 /* 01-onboarding.dc.html */,
-				4DB34C7F30BC4B0F009221C2 /* 02-onboarding.dc.html */,
-				4DB34C8030BC4B0F009221C2 /* 03-onboarding.dc.html */,
-				4DB34C8130BC4B0F009221C2 /* 04-onboarding.dc.html */,
-				4DB34C8230BC4B0F009221C2 /* 10-backup-prompt.dc.html */,
-				4DB34C8330BC4B0F009221C2 /* 11-backing-up.dc.html */,
-				4DB34C8430BC4B0F009221C2 /* 12-backed-up.dc.html */,
-			);
-			path = later;
-			sourceTree = "<group>";
-		};
-		4DB34C9530BC4B0F009221C2 /* screens */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C8530BC4B0F009221C2 /* later */,
-				4DB34C8630BC4B0F009221C2 /* 05a-today-day-1.dc.html */,
-				4DB34C8730BC4B0F009221C2 /* 05b-today.dc.html */,
-				4DB34C8830BC4B0F009221C2 /* 06-habits.dc.html */,
-				4DB34C8930BC4B0F009221C2 /* 07-add-habit.dc.html */,
-				4DB34C8A30BC4B0F009221C2 /* 07a-edit-habit.dc.html */,
-				4DB34C8B30BC4B0F009221C2 /* 07b-delete-habit.dc.html */,
-				4DB34C8C30BC4B0F009221C2 /* 08-check-in.dc.html */,
-				4DB34C8D30BC4B0F009221C2 /* 09-day-done.dc.html */,
-				4DB34C8E30BC4B0F009221C2 /* 09a-change-answer.dc.html */,
-				4DB34C8F30BC4B0F009221C2 /* 13-progress.dc.html */,
-				4DB34C9030BC4B0F009221C2 /* 13b-progress-day-1.dc.html */,
-				4DB34C9130BC4B0F009221C2 /* L-check-in-light.dc.html */,
-				4DB34C9230BC4B0F009221C2 /* L-habits-light.dc.html */,
-				4DB34C9330BC4B0F009221C2 /* L-progress-light.dc.html */,
-				4DB34C9430BC4B0F009221C2 /* L-today-light.dc.html */,
-			);
-			path = screens;
-			sourceTree = "<group>";
-		};
-		4DB34C9730BC4B0F009221C2 /* design */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C7D30BC4B0F009221C2 /* brand */,
-				4DB34C9530BC4B0F009221C2 /* screens */,
-				4DB34C9630BC4B0F009221C2 /* tokens.json */,
-			);
-			path = design;
-			sourceTree = "<group>";
-		};
-		4DB34C9A30BC4B0F009221C2 /* docs */ = {
-			isa = PBXGroup;
-			children = (
-				4DB34C9830BC4B0F009221C2 /* BUILD-PLAN.md */,
-				4DB34C9930BC4B0F009221C2 /* SPEC.md */,
-			);
-			path = docs;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -464,6 +95,28 @@
 			productReference = 4DB34B0230BC0423009221C2 /* YouPlus.app */;
 			productType = "com.apple.product-type.application";
 		};
+		4DB34D0130BC0423009221C2 /* YouPlusTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4DB34D0630BC0423009221C2 /* Build configuration list for PBXNativeTarget "YouPlusTests" */;
+			buildPhases = (
+				4DB34D0330BC0423009221C2 /* Sources */,
+				4DB34D0430BC0423009221C2 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4DB34D0930BC0423009221C2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4DB34D0530BC0423009221C2 /* YouPlusTests */,
+			);
+			name = YouPlusTests;
+			packageProductDependencies = (
+			);
+			productName = YouPlusTests;
+			productReference = 4DB34D0230BC0423009221C2 /* YouPlusTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -476,6 +129,10 @@
 				TargetAttributes = {
 					4DB34B0130BC0423009221C2 = {
 						CreatedOnToolsVersion = 26.0.1;
+					};
+					4DB34D0130BC0423009221C2 = {
+						CreatedOnToolsVersion = 26.0.1;
+						TestTargetID = 4DB34B0130BC0423009221C2;
 					};
 				};
 			};
@@ -494,6 +151,7 @@
 			projectRoot = "";
 			targets = (
 				4DB34B0130BC0423009221C2 /* YouPlus */,
+				4DB34D0130BC0423009221C2 /* YouPlusTests */,
 			);
 		};
 /* End PBXProject section */
@@ -503,67 +161,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4DB34C9B30BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34C9C30BC4B0F009221C2 /* 07-add-habit.dc.html in Resources */,
-				4DB34C9D30BC4B0F009221C2 /* youplus-lockup-on-dark.png in Resources */,
-				4DB34C9E30BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34C9F30BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CA030BC4B0F009221C2 /* 07b-delete-habit.dc.html in Resources */,
-				4DB34CA130BC4B0F009221C2 /* 2-dots.svg in Resources */,
-				4DB34CA230BC4B0F009221C2 /* 13b-progress-day-1.dc.html in Resources */,
-				4DB34CA330BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CA430BC4B0F009221C2 /* L-today-light.dc.html in Resources */,
-				4DB34CA530BC4B0F009221C2 /* L-progress-light.dc.html in Resources */,
-				4DB34CA630BC4B0F009221C2 /* youplus-lockup-on-light.png in Resources */,
-				4DB34CA730BC4B0F009221C2 /* 07a-edit-habit.dc.html in Resources */,
-				4DB34CA830BC4B0F009221C2 /* 04-onboarding.dc.html in Resources */,
-				4DB34CA930BC4B0F009221C2 /* L-habits-light.dc.html in Resources */,
-				4DB34CAA30BC4B0F009221C2 /* youplus-wordmark-on-light.svg in Resources */,
-				4DB34CAB30BC4B0F009221C2 /* BUILD-PLAN.md in Resources */,
-				4DB34CAC30BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CAD30BC4B0F009221C2 /* SPEC.md in Resources */,
-				4DB34CAE30BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CAF30BC4B0F009221C2 /* 05b-today.dc.html in Resources */,
-				4DB34CB030BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CB130BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CB230BC4B0F009221C2 /* 3-plus.svg in Resources */,
-				4DB34CB330BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CB430BC4B0F009221C2 /* CLAUDE.md in Resources */,
-				4DB34CB530BC4B0F009221C2 /* 1-background.svg in Resources */,
-				4DB34CB630BC4B0F009221C2 /* tokens.json in Resources */,
-				4DB34CB730BC4B0F009221C2 /* 02-onboarding.dc.html in Resources */,
-				4DB34CB830BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CB930BC4B0F009221C2 /* youplus-wordmark-on-light.png in Resources */,
-				4DB34CBA30BC4B0F009221C2 /* 08-check-in.dc.html in Resources */,
-				4DB34CBB30BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CBC30BC4B0F009221C2 /* 13-progress.dc.html in Resources */,
-				4DB34CBD30BC4B0F009221C2 /* 05a-today-day-1.dc.html in Resources */,
-				4DB34CBE30BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CBF30BC4B0F009221C2 /* SpaceGrotesk-Variable.ttf in Resources */,
-				4DB34CC030BC4B0F009221C2 /* LaunchLogo.pdf in Resources */,
-				4DB34CC130BC4B0F009221C2 /* AppIcon-1024.png in Resources */,
-				4DB34CC230BC4B0F009221C2 /* AppIcon-1024-dark.png in Resources */,
-				4DB34CC330BC4B0F009221C2 /* 10-backup-prompt.dc.html in Resources */,
-				4DB34CC430BC4B0F009221C2 /* 09a-change-answer.dc.html in Resources */,
-				4DB34CC530BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CC630BC4B0F009221C2 /* 11-backing-up.dc.html in Resources */,
-				4DB34CC730BC4B0F009221C2 /* 06-habits.dc.html in Resources */,
-				4DB34CC830BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CC930BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CCA30BC4B0F009221C2 /* L-check-in-light.dc.html in Resources */,
-				4DB34CCB30BC4B0F009221C2 /* AppIcon-1024-tinted.png in Resources */,
-				4DB34CCC30BC4B0F009221C2 /* youplus-wordmark-on-dark.svg in Resources */,
-				4DB34CCD30BC4B0F009221C2 /* 03-onboarding.dc.html in Resources */,
-				4DB34CCE30BC4B0F009221C2 /* youplus-lockup-on-dark.svg in Resources */,
-				4DB34CCF30BC4B0F009221C2 /* 01-onboarding.dc.html in Resources */,
-				4DB34CD030BC4B0F009221C2 /* 12-backed-up.dc.html in Resources */,
-				4DB34CD130BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CD230BC4B0F009221C2 /* OFL-SpaceGrotesk.txt in Resources */,
-				4DB34CD330BC4B0F009221C2 /* youplus-wordmark-on-dark.png in Resources */,
-				4DB34CD430BC4B0F009221C2 /* 09-day-done.dc.html in Resources */,
-				4DB34CD530BC4B0F009221C2 /* youplus-lockup-on-light.svg in Resources */,
-				4DB34CD630BC4B0F009221C2 /* Contents.json in Resources */,
-				4DB34CD730BC4B0F009221C2 /* Contents.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -577,7 +174,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4DB34D0330BC0423009221C2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4DB34D0930BC0423009221C2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4DB34B0130BC0423009221C2 /* YouPlus */;
+			targetProxy = 4DB34D0A30BC0423009221C2 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		4DB34B0D30BC0428009221C2 /* Debug */ = {
@@ -771,6 +383,53 @@
 			};
 			name = Release;
 		};
+		4DB34D0730BC0423009221C2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = EF89EPV6H3;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.amarjit.YouPlusTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/YouPlus.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/YouPlus";
+			};
+			name = Debug;
+		};
+		4DB34D0830BC0423009221C2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = EF89EPV6H3;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.amarjit.YouPlusTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/YouPlus.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/YouPlus";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -788,6 +447,15 @@
 			buildConfigurations = (
 				4DB34B1030BC0428009221C2 /* Debug */,
 				4DB34B1130BC0428009221C2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4DB34D0630BC0423009221C2 /* Build configuration list for PBXNativeTarget "YouPlusTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4DB34D0730BC0423009221C2 /* Debug */,
+				4DB34D0830BC0423009221C2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

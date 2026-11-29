@@ -146,13 +146,14 @@ Each screen lists what it shows, what you can do, and where it goes. File names 
 - **By habit** (last 14 due days): name, %, 14 small blocks (Did = habit colour, Missed or unanswered = Track), and the outcome line.
 - Day 1 (no answers yet): a faint dotted line with one marker, "Your line starts tonight." and "One dot per check-in."
 
-### Settings — no design yet
-Follow the style of Add a habit (plain rows, no cards).
-- **Check-in time:** the same − 9:30 PM + control as onboarding screen 03 (30-minute steps, 7:00–11:30 PM). Reschedules the notification.
-- **Appearance:** System, Light, Dark, Auto.
-- **Export data:** creates `youplus-export-YYYY-MM-DD.json` (habits, answers, settings) and opens the share sheet so you can save it to Files or iCloud Drive. Shows "Last exported: {date}".
-- **Import data:** reads that file back and replaces everything after a confirmation. Needed if the phone is reset.
-- Version number at the bottom.
+### Settings — `06a-settings.dc.html` (light: `L-settings-light.dc.html`)
+Opened from the gear button on Habits; back arrow returns to Habits. Plain rows in three sections, no cards.
+- **Nightly check-in:** "Check-in time" with − 9:30 PM + (30-minute steps, 7:00–11:30 PM). Note: "One reminder a night, only when something is due." Reschedules the notification.
+- **Appearance:** a four-way switch: System, Light, Dark, Auto, with one line under it explaining the choice ("Light by day, dark from your check-in time." for Auto).
+- **Export data:** creates `youplus-export-YYYY-MM-DD.json` (habits, answers, settings) and opens the share sheet so you can save it to Files or iCloud Drive. Under the row: "Last exported 8 days ago" in the Warning colour when older than 7 days (or "Never exported"), otherwise in tertiary text; "Saved just now" in the Did colour after exporting.
+- **Import from a file:** reads that file back and replaces everything after a confirmation. Needed if the phone is reset.
+- Note under the data rows: "Your habits live only on this phone. Export once a week and save the file to iCloud Drive."
+- Footer: the small You+ symbol and "You+ 1.0" (the app version).
 
 ## 5. Light and dark
 Use the semantic colour sets (`AppBackground`, `Surface`, `TextPrimary`, `Did`, …); they switch automatically. Light-mode references: `L-*.dc.html`. Check-in cards keep their rich colours and white text in both themes. In light mode the trail scene uses a pale sky: sky #D7E6F7, peaks #A3B4E0 and #7F92C8, snow cap white.

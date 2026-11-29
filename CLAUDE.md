@@ -4,9 +4,11 @@ You+ is an iPhone habit app: reminders by day, a 30-second Did/Missed check-in a
 
 Read `docs/SPEC.md` before any work. It is the source of truth for behaviour. The screens in `design/screens/` are the source of truth for look and layout.
 
+Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
-## 1. Think Before Coding
+## Think Before Coding
 
 **Don't assume. Don't hide confusion. Surface tradeoffs.**
 
@@ -16,7 +18,7 @@ Before implementing:
 - If a simpler approach exists, say so. Push back when warranted.
 - If something is unclear, stop. Name what's confusing. Ask.
 
-## 2. Simplicity First
+## Simplicity First
 
 **Minimum code that solves the problem. Nothing speculative.**
 
@@ -28,7 +30,7 @@ Before implementing:
 
 Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
-## 3. Surgical Changes
+## Surgical Changes
 
 **Touch only what you must. Clean up only your own mess.**
 
@@ -44,7 +46,7 @@ When your changes create orphans:
 
 The test: Every changed line should trace directly to the user's request.
 
-## 4. Goal-Driven Execution
+## Goal-Driven Execution
 
 **Define success criteria. Loop until verified.**
 
@@ -104,12 +106,12 @@ docs/             SPEC.md, BUILD-PLAN.md
 ## Brand rules
 - The app is **You+**: capital Y, no space, plus sign. In code and file names use `YouPlus`.
 - Use the colour sets by name, never hex values: `AppBackground`, `Surface`, `SurfaceRaised`, `Track`, `Border`, `TextPrimary`, `TextSecondary`, `TextTertiary`, `Did`, `OnDid`, `Missed`, `Warning`. They switch between light and dark on their own. `BrandNavy`, `BrandGreen` and `Sun` are fixed colours for the logo and the trail scene only.
+- `AccentColor` matches `Did` (light #17885A, dark #5EE6A8) and tints system controls; don't override it per view.
 - Fonts: Space Grotesk Bold for titles and big numbers, Inter for everything else. Bundle both and register them in Info.plist.
 - **Never redraw the logo or app icon in code.** Use the `LaunchLogo` asset and the app icon in the asset catalog.
 - A plus sign shown on its own is never green; green means Did.
 - Respect Reduce Motion: no breathing or collapse animation when it's on.
 - Minimum tap target 44 pt. Every icon-only button has an accessibility label. Support Dynamic Type.
-- AccentColor matches Did (light #17885A, dark #5EE6A8) and tints system controls; don't override it per view.
 
 ## Commands
 - Build and test: `xcodebuild test -scheme YouPlus -destination 'platform=iOS Simulator,name=iPhone 17'`

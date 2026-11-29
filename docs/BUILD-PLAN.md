@@ -6,6 +6,7 @@ Six weeks, from 30 Nov to 10 Jan. Each item is one Claude Code session. Paste th
 - [ ] Apple Developer Program joined
 - [ ] Xcode installed; new iOS App project created: name **YouPlus**, interface SwiftUI, storage SwiftData, iOS 17
 - [ ] From `design/brand/`, drag into `Assets.xcassets`: `AppIcon.appiconset` (replace the empty one), the `Colors` folder, `LaunchLogo.imageset`. Or build the icon in Icon Composer from `icon-composer-layers/`.
+- [ ] Set `AccentColor` in `Assets.xcassets` to Any #17885A and Dark #5EE6A8 (Appearances: Any, Dark)
 - [ ] Copy `CLAUDE.md`, `docs/` and `design/` from this pack into the project's top folder
 - [ ] Create a private GitHub repository and push the empty project
 
@@ -14,7 +15,7 @@ Six weeks, from 30 Nov to 10 Jan. Each item is one Claude Code session. Paste th
 2. **Data and rules.** "Create the SwiftData models from SPEC.md section 2 and the schedule rules from section 3, with unit tests for every schedule type, including the 31st in short months and pausing."
 
 ## Week 2 · 7 – 13 Dec · habits
-3. **Habits list and settings.** "Build Habits (design/screens/06-habits.dc.html) with the first-launch empty state, and Settings from SPEC.md section 4."
+3. **Habits list and settings.** "Build Habits (design/screens/06-habits.dc.html) with the gear and + buttons and the first-launch empty state, and Settings (06a-settings.dc.html) from SPEC.md section 4."
 4. **Add and edit.** "Build the habit editor for Add and Edit (07, 07a), including the optional time and the next-dates line, and the Delete sheet with Pause (07b)."
 
 ## Week 3 · 14 – 20 Dec · today
