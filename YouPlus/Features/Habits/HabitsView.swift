@@ -4,6 +4,8 @@ import SwiftData
 struct HabitsView: View {
     @Query(sort: \Habit.sortOrder) private var habits: [Habit]
     @State private var showSettings = false
+    @State private var showAdd = false
+    @State private var editingHabit: Habit?
 
     var body: some View {
         NavigationStack {
@@ -15,6 +17,12 @@ struct HabitsView: View {
             .navigationDestination(isPresented: $showSettings) {
                 SettingsView()
             }
+            .sheet(isPresented: $showAdd) {
+                HabitEditor(mode: .add)
+            }
+            .sheet(item: $editingHabit) { habit in
+                HabitEditor(mode: .edit(habit))
+            }
         }
     }
 
@@ -22,7 +30,7 @@ struct HabitsView: View {
         if habits.isEmpty {
             VStack(alignment: .leading, spacing: 32) {
                 header
-                EmptyHabitsState()
+                EmptyHabitsState { showAdd = true }
                 Spacer()
             }
             .padding(.top, 64)
@@ -36,7 +44,12 @@ struct HabitsView: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         ForEach(habits) { habit in
-                            HabitRow(habit: habit)
+                            Button {
+                                editingHabit = habit
+                            } label: {
+                                HabitRow(habit: habit)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                     .padding(.horizontal, Spacing.screenSide)
@@ -62,7 +75,7 @@ struct HabitsView: View {
             .accessibilityLabel("Settings")
 
             Button {
-                // Add a habit — next session.
+                showAdd = true
             } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 20, weight: .semibold))
@@ -76,16 +89,22 @@ struct HabitsView: View {
 }
 
 private struct EmptyHabitsState: View {
+    let onTap: () -> Void
+
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "plus")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Color.textTertiary)
-            Text("Add your first habit")
-                .font(.bodyText)
-                .foregroundStyle(Color.textSecondary)
+        Button(action: onTap) {
+            HStack(spacing: 12) {
+                Image(systemName: "plus")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color.textTertiary)
+                Text("Add your first habit")
+                    .font(.bodyText)
+                    .foregroundStyle(Color.textSecondary)
+            }
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
         }
-        .frame(minHeight: 56)
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
     }
 }
