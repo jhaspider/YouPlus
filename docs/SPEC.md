@@ -57,6 +57,7 @@ One answer per habit per day. A due habit with no answer is "unanswered", which 
 ### Settings
 - checkInTime (default 21:30)
 - appearance: system (default) / light / dark / auto (light until the check-in time, dark after)
+- lastExportedAt (nil until the first export; drives the "Last exported" line and its colour)
 
 ## 3. Rules
 

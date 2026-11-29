@@ -14,13 +14,16 @@ final class AppSettings {
     /// Minutes since midnight. Default 21:30.
     var checkInTime: Int
     var appearanceRaw: String
+    var lastExportedAt: Date?
 
     init(
         checkInTime: Int = 21 * 60 + 30,
-        appearance: AppAppearance = .system
+        appearance: AppAppearance = .system,
+        lastExportedAt: Date? = nil
     ) {
         self.checkInTime = checkInTime
         self.appearanceRaw = appearance.rawValue
+        self.lastExportedAt = lastExportedAt
     }
 
     @Transient

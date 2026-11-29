@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 @main
 struct YouPlusApp: App {
@@ -6,5 +7,6 @@ struct YouPlusApp: App {
         WindowGroup {
             RootView()
         }
+        .modelContainer(for: [Habit.self, Answer.self, AppSettings.self])
     }
 }

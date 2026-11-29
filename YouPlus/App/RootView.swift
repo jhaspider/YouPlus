@@ -1,30 +1,61 @@
 import SwiftUI
+import SwiftData
 
-/// Temporary root while features are scaffolded.
-/// The real root will host the tab bar (Today / Progress / Habits).
 struct RootView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var settingsList: [AppSettings]
+    @State private var selectedTab: Tab = .habits
+
+    enum Tab: Hashable { case today, progress, habits }
+
     var body: some View {
-        ZStack {
-            Color.appBackground
-                .ignoresSafeArea()
-            VStack(spacing: 12) {
-                Text("You+")
-                    .font(.screenTitle)
-                    .foregroundStyle(Color.textPrimary)
-                Text("Scaffolding ready. Build Habits next.")
-                    .font(.bodyText)
-                    .foregroundStyle(Color.textSecondary)
-            }
+        TabView(selection: $selectedTab) {
+            TodayView()
+                .tabItem { Label("Today", systemImage: "sun.max") }
+                .tag(Tab.today)
+
+            ProgressTabView()
+                .tabItem { Label("Progress", systemImage: "chart.line.uptrend.xyaxis") }
+                .tag(Tab.progress)
+
+            HabitsView()
+                .tabItem { Label("Habits", systemImage: "list.bullet") }
+                .tag(Tab.habits)
+        }
+        .tint(Color.textPrimary)
+        .preferredColorScheme(preferredScheme)
+        .task {
+            InitialHabits.seedIfNeeded(into: modelContext)
+        }
+    }
+
+    private var preferredScheme: ColorScheme? {
+        guard let s = settingsList.first else { return nil }
+        switch s.appearance {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        case .auto:
+            let minutesNow = Calendar.current.component(.hour, from: .now) * 60
+                + Calendar.current.component(.minute, from: .now)
+            return minutesNow < s.checkInTime ? .light : .dark
         }
     }
 }
 
-#Preview("Light") {
+#Preview("Light with habits") {
     RootView()
+        .modelContainer(PreviewData.container(prefill: true))
         .preferredColorScheme(.light)
 }
 
-#Preview("Dark") {
+#Preview("Dark with habits") {
     RootView()
+        .modelContainer(PreviewData.container(prefill: true))
         .preferredColorScheme(.dark)
+}
+
+#Preview("Empty") {
+    RootView()
+        .modelContainer(PreviewData.container(prefill: false))
 }
