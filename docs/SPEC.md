@@ -75,7 +75,7 @@ One answer per habit per day. A due habit with no answer is "unanswered", which 
 - **Editing a habit** changes it from tomorrow. Past answers keep their values.
 - **Pausing** hides the habit from Today and the check-in and stops it being due. History stays. Resume from Edit.
 - **Deleting** removes the habit and all its answers. Ask first (screen 07b).
-- **Reminder:** one local notification a day at the check-in time, only if at least one habit is due. Text: "{n} quick cards for today."
+- **Reminder:** one local notification a day at the check-in time, only if at least one habit is due. Text: "{n} quick cards for today." The permission prompt appears the first time you save a habit (not at launch). The next 14 days are scheduled ahead so reminders still fire if the app isn't opened. Tapping the notification opens the app on Today.
 
 ## 4. Screens in scope
 
@@ -149,7 +149,7 @@ Each screen lists what it shows, what you can do, and where it goes. File names 
 
 ### Settings — `06a-settings.dc.html` (light: `L-settings-light.dc.html`)
 Opened from the gear button on Habits; back arrow returns to Habits. Plain rows in three sections, no cards.
-- **Nightly check-in:** "Check-in time" with − 9:30 PM + (30-minute steps, 7:00–11:30 PM). Note: "One reminder a night, only when something is due." Reschedules the notification.
+- **Nightly check-in:** "Check-in time" with − 9:30 PM + (30-minute steps, 7:00–11:30 PM). Note: "One reminder a night, only when something is due." Reschedules the notification. If iOS notifications are off, a "Notifications are off" line in the Warning colour appears under the time with an underlined "Open iPhone Settings" link.
 - **Appearance:** a four-way switch: System, Light, Dark, Auto, with one line under it explaining the choice ("Light by day, dark from your check-in time." for Auto).
 - **Export data:** creates `youplus-export-YYYY-MM-DD.json` (habits, answers, settings) and opens the share sheet so you can save it to Files or iCloud Drive. Under the row: "Last exported 8 days ago" in the Warning colour when older than 7 days (or "Never exported"), otherwise in tertiary text; "Saved just now" in the Did colour after exporting.
 - **Import from a file:** reads that file back and replaces everything after a confirmation. Needed if the phone is reset.

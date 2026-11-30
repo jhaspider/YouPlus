@@ -26,6 +26,10 @@ struct RootView: View {
         .preferredColorScheme(preferredScheme)
         .task {
             InitialHabits.seedIfNeeded(into: modelContext)
+            await ReminderCoordinator.rescheduleFromContext(modelContext)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .youPlusCheckinTapped)) { _ in
+            selectedTab = .today
         }
     }
 

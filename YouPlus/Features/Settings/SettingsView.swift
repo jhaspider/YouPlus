@@ -1,13 +1,16 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var settingsList: [AppSettings]
     @Query(sort: \Habit.sortOrder) private var habits: [Habit]
     @Query(sort: \Answer.answeredAt) private var answers: [Answer]
+    @State private var notificationService = NotificationService.shared
 
     @State private var exportFile: ExportFile?
     @State private var showImporter = false
@@ -100,13 +103,29 @@ struct SettingsView: View {
             CheckInTimeRow(
                 minutesSinceMidnight: Binding(
                     get: { settings.checkInTime },
-                    set: { settings.checkInTime = $0 }
+                    set: { newValue in
+                        settings.checkInTime = newValue
+                        Task { await ReminderCoordinator.rescheduleFromContext(modelContext) }
+                    }
                 )
             )
+            if notificationService.authorizationStatus == .denied {
+                NotificationsOffLine()
+                    .padding(.top, 6)
+            }
             Text("One reminder a night, only when something is due.")
                 .font(.small)
                 .foregroundStyle(Color.textTertiary)
                 .lineSpacing(2)
+                .padding(.top, 4)
+        }
+        .task {
+            await notificationService.refreshAuthorizationStatus()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await notificationService.refreshAuthorizationStatus() }
+            }
         }
     }
 

@@ -78,12 +78,14 @@ struct HabitEditor: View {
                     onDelete: {
                         do {
                             try HabitActions.delete(habit, in: modelContext)
+                            Task { await ReminderCoordinator.rescheduleFromContext(modelContext) }
                             showDelete = false
                             dismiss()
                         } catch {}
                     },
                     onPause: {
                         try? HabitActions.pause(habit, in: modelContext)
+                        Task { await ReminderCoordinator.rescheduleFromContext(modelContext) }
                         showDelete = false
                         dismiss()
                     },
@@ -316,6 +318,7 @@ struct HabitEditor: View {
         case .edit(let habit):
             if habit.pausedAt != nil && !isDirty {
                 try? HabitActions.resume(habit, in: modelContext)
+                Task { await ReminderCoordinator.rescheduleFromContext(modelContext) }
                 dismiss()
                 return
             }
@@ -324,6 +327,10 @@ struct HabitEditor: View {
             habit.time = timeMinutes
             if habit.pausedAt != nil { habit.pausedAt = nil }
             try? modelContext.save()
+        }
+        Task {
+            await NotificationService.shared.requestPermissionIfNeeded()
+            await ReminderCoordinator.rescheduleFromContext(modelContext)
         }
         dismiss()
     }
