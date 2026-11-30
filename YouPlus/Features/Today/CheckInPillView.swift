@@ -5,6 +5,9 @@ struct CheckInPillView: View {
     /// Minutes-since-midnight for the configured check-in time — used only to
     /// format "Check-in at 9:30" for the "before" state.
     let checkInTime: Int
+    /// Replaces the computed text when set (e.g. "Test mode · check-in open"
+    /// from Today). Accessibility label follows the override.
+    var labelOverride: String? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var breathingOn = false
@@ -83,6 +86,7 @@ struct CheckInPillView: View {
     }
 
     private var primaryText: String {
+        if let labelOverride { return labelOverride }
         switch state {
         case .nothingDue:
             return "Nothing due tonight"
@@ -96,6 +100,7 @@ struct CheckInPillView: View {
     }
 
     private var accessibilityLabel: String {
+        if let labelOverride { return labelOverride }
         switch state {
         case .nothingDue:
             return "Nothing due tonight"

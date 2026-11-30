@@ -37,6 +37,11 @@ struct SettingsView: View {
                     dataSection(settings: settings)
                         .padding(.top, 36)
                         .padding(.horizontal, Spacing.screenSide)
+                    #if DEBUG
+                    DeveloperSection()
+                        .padding(.top, 36)
+                        .padding(.horizontal, Spacing.screenSide)
+                    #endif
                     Spacer(minLength: 32)
                     footer
                         .padding(.bottom, 8)
@@ -327,6 +332,7 @@ private struct ShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
+#if DEBUG
 #Preview("Light") {
     NavigationStack { SettingsView() }
         .modelContainer(PreviewData.container(prefill: true))
@@ -338,3 +344,4 @@ private struct ShareSheet: UIViewControllerRepresentable {
         .modelContainer(PreviewData.container(prefill: true))
         .preferredColorScheme(.dark)
 }
+#endif

@@ -377,6 +377,7 @@ struct HabitEditor: View {
     }
 }
 
+#if DEBUG
 #Preview("Add · Dark") {
     HabitEditor(mode: .add)
         .modelContainer(PreviewData.container(prefill: true))
@@ -418,3 +419,4 @@ private struct PreviewHost: View {
             .preferredColorScheme(scheme)
     }
 }
+#endif

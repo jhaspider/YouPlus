@@ -37,6 +37,7 @@ struct HabitRow: View {
     }
 }
 
+#if DEBUG
 #Preview("Light") {
     List {
         HabitRow(habit: PreviewData.walk)
@@ -60,3 +61,4 @@ struct HabitRow: View {
     .listStyle(.plain)
     .preferredColorScheme(.dark)
 }
+#endif

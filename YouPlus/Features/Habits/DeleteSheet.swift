@@ -97,6 +97,7 @@ private struct PauseNote: View {
     }
 }
 
+#if DEBUG
 #Preview("Dark") {
     let container = PreviewData.container(prefill: true)
     let habit = try! container.mainContext.fetch(
@@ -126,3 +127,4 @@ private struct PauseNote: View {
     .modelContainer(container)
     .preferredColorScheme(.light)
 }
+#endif

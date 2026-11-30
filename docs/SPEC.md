@@ -57,7 +57,6 @@ One answer per habit per day. A due habit with no answer is "unanswered", which 
 ### Settings
 - checkInTime (default 21:30)
 - appearance: system (default) / light / dark / auto (light until the check-in time, dark after)
-- lastExportedAt (nil until the first export; drives the "Last exported" line and its colour)
 
 ## 3. Rules
 
@@ -75,7 +74,7 @@ One answer per habit per day. A due habit with no answer is "unanswered", which 
 - **Editing a habit** changes it from tomorrow. Past answers keep their values.
 - **Pausing** hides the habit from Today and the check-in and stops it being due. History stays. Resume from Edit.
 - **Deleting** removes the habit and all its answers. Ask first (screen 07b).
-- **Reminder:** one local notification a day at the check-in time, only if at least one habit is due. Text: "{n} quick cards for today." The permission prompt appears the first time you save a habit (not at launch). The next 14 days are scheduled ahead so reminders still fire if the app isn't opened. Tapping the notification opens the app on Today.
+- **Reminder:** one local notification a day at the check-in time, only if at least one habit is due. Text: "{n} quick cards for today."
 
 ## 4. Screens in scope
 
@@ -84,10 +83,16 @@ Each screen lists what it shows, what you can do, and where it goes. File names 
 ### Today — `05b-today.dc.html` (first day: `05a-today-day-1.dc.html`)
 - **Header:** the date (e.g. "Friday, 27 Nov"), then one line: "{Count in words} things to keep in mind today." If any answers are waiting to be exported for longer than 7 days, that line becomes the export reminder in the Warning colour instead.
 - **Trail scene:** a mountain with a trail. Progress along the trail = days answered so far this week (day 1 = start, 7 = flag). Large "Day N" over it. On day 1, no filled dots.
-- **Scrolling:** the trail scrolls with the list and collapses into a round 56 pt Day badge beside the date (see motion in `tokens.json`). Scrolling back restores it.
+- **Scrolling:** the trail scene scrolls away with the list like normal content; it does not shrink or change. As it leaves the screen, a round 56 pt Day badge beside the date fades and grows in proportion to the scroll (fully visible once the scene is gone). Scrolling back fades it out.
 - **Today list:** one card per due habit: icon in a tinted circle, name, benefit line (if any), and on the right a hint: the schedule for non-daily habits ("Weekdays", "Fridays", "Monthly"), the time if set, else "Anytime". **No checkboxes.** Cards aren't tappable in v1.
-- **Check-in pill** at the bottom, above the tab bar: "Check-in at 9:30" with "in 9h 01m" on the right. A soft Did-coloured fill behind it grows from 06:00 to the check-in time. It breathes (motion). After the check-in time, the text becomes "Check-in is open" and tapping it opens the check-in. After you've checked in, it reads "Done for today ✓" and stops breathing.
-- **Tab bar:** Today, Progress, Habits.
+- **Check-in pill:** lives in the tab bar as its bottom accessory (see "Tab bar"). Text "Check-in at 9:30" with "in 9h 01m" on the right; a soft Did-coloured fill behind it grows from 06:00 to the check-in time; it breathes (motion). After the check-in time it reads "Check-in is open" and tapping it opens the check-in. After you've checked in it reads "Done for today ✓" and stops breathing. On other tabs it shows the same text without the countdown.
+
+### Tab bar (all tab screens)
+Apple Music style, using the iOS 26 floating tab bar.
+- A glass capsule with three tabs: Today, Progress, Habits. The check-in pill floats above it as the **bottom accessory** on every tab.
+- **Scrolling down** minimises the tab bar into one round button showing the current tab's icon on the left, and the check-in pill moves down beside it. Scrolling up, or tapping the button, brings the full bar back.
+- There is **no separate right-hand button** (Apple Music's search). That spot is only meant for search, and You+ has nothing to search with 3–8 habits. "Add a habit" stays as the + on Habits.
+- SwiftUI: `TabView` with `.tabBarMinimizeBehavior(.onScrollDown)` and `.tabViewBottomAccessory { CheckInPill() }`. Read `@Environment(\.tabViewBottomAccessoryPlacement)` to show the shorter pill text when it's inline.
 
 ### Habits — `06-habits.dc.html`
 - Title "Habits" with a + button (→ Add a habit) and a gear button (→ Settings).
@@ -119,13 +124,15 @@ Each screen lists what it shows, what you can do, and where it goes. File names 
 - Buttons: **Delete habit** (Missed colour) → delete, back to Habits · **Pause instead** (outline) → pause, back to Habits · **Cancel** → close the sheet.
 
 ### Check-in — `08-check-in.dc.html`
-- Opens from the notification, the Today pill, or automatically when you open the app after the check-in time with cards left.
-- Top: close (×) and progress dots (done = Did colour, current = wide white bar, upcoming = Track).
-- **A stack of cards** fills the screen. The top card shows the habit icon in a circle, the name, and the question, in white on the habit's darkened colour. The next two cards peek out above it, narrower and dimmer.
-- Answer: swipe right or tap ✓ for Did; swipe left or tap × for Missed. Buttons sit over the card's bottom edge. Haptic tap on each answer.
-- **Undo** below the buttons goes back one card.
+- Opens from the notification, the check-in pill, or automatically when you open the app after the check-in time with cards left. Full screen, no tab bar.
+- **One full-screen card, no stack.** The current card runs edge to edge across the top of the screen, from behind the status bar down to just above the buttons, with only its bottom corners rounded (36 pt). Close (×), "TONIGHT · 2 OF 5" with a thin white progress bar, and Undo (↶, dimmed on the first card) sit at the top of the card in white. Undo brings back the previous card and removes its answer.
+- **The card** is the habit's colour darkened to about 55% brightness, with white text:
+  - below the controls: the habit icon in a 64 pt circle
+  - bottom: the habit name (Space Grotesk 42 bold), the question under it, then a thin divider and the benefit line in smaller text
+- **Buttons:** two wide pills under the card: **Missed** (outline, × in the Missed colour) and **Did** (filled Did colour, ✓). Under them a quiet hint: "or swipe the card: left for Missed, right for Did".
+- **Swipe:** the full-screen card stays swipeable. It follows your finger sideways and tilts slightly from its bottom edge. A "DID" stamp (Did colour) fades in at the top left as you drag right, and a "MISSED" stamp (Missed colour) at the top right as you drag left. Past about 110 pt it slides off (right = Did, left = Missed) and the next habit's card slides in; otherwise it springs back. Vertical scrolling isn't used on this screen. Haptic tap on each answer.
 - After the last card → Day done.
-- If nothing is due today, don't show the check-in; the Today pill says "Nothing due tonight".
+- If nothing is due today, don't show the check-in; the pill says "Nothing due tonight".
 
 ### Day done — `09-day-done.dc.html`
 - A ring showing Did out of due ("3/5"), a one-word headline and one line.
@@ -149,12 +156,24 @@ Each screen lists what it shows, what you can do, and where it goes. File names 
 
 ### Settings — `06a-settings.dc.html` (light: `L-settings-light.dc.html`)
 Opened from the gear button on Habits; back arrow returns to Habits. Plain rows in three sections, no cards.
-- **Nightly check-in:** "Check-in time" with − 9:30 PM + (30-minute steps, 7:00–11:30 PM). Note: "One reminder a night, only when something is due." Reschedules the notification. If iOS notifications are off, a "Notifications are off" line in the Warning colour appears under the time with an underlined "Open iPhone Settings" link.
+- **Nightly check-in:** "Check-in time" with − 9:30 PM + (30-minute steps, 7:00–11:30 PM). Note: "One reminder a night, only when something is due." Reschedules the notification.
 - **Appearance:** a four-way switch: System, Light, Dark, Auto, with one line under it explaining the choice ("Light by day, dark from your check-in time." for Auto).
 - **Export data:** creates `youplus-export-YYYY-MM-DD.json` (habits, answers, settings) and opens the share sheet so you can save it to Files or iCloud Drive. Under the row: "Last exported 8 days ago" in the Warning colour when older than 7 days (or "Never exported"), otherwise in tertiary text; "Saved just now" in the Did colour after exporting.
 - **Import from a file:** reads that file back and replaces everything after a confirmation. Needed if the phone is reset.
 - Note under the data rows: "Your habits live only on this phone. Export once a week and save the file to iCloud Drive."
 - Footer: the small You+ symbol and "You+ 1.0" (the app version).
+
+### Developer tools — Debug builds only
+A **Developer** section at the bottom of Settings, above the footer. It exists only in Debug builds (see "Dev mode and Live mode" in CLAUDE.md) and never appears in TestFlight or App Store builds.
+- **Test mode** (switch, off by default):
+  - The check-in is open at any time of day, so you can test it before the check-in time.
+  - The Today pill reads "Test mode · check-in open" and tapping it opens the check-in.
+  - A small "TEST" badge in the Warning colour shows beside the date on Today, so you never forget it's on.
+  - Answers are saved normally; use the flush actions to clear them.
+  - Turning Test mode off brings back the normal timing straight away.
+- **Delete last check-in:** removes every answer for the most recent day that has answers, so that night can be done again. Asks first: "Delete the check-in for {date}? Habits stay." with Delete (Missed colour) and Cancel.
+- **Delete all check-ins:** removes every answer from every day. Habits and settings stay. Asks first: "Delete all {n} nights of check-ins? Habits stay. This can't be undone." with Delete all and Cancel.
+- After either delete, Today, Progress and the reminder refresh straight away.
 
 ## 5. Light and dark
 Use the semantic colour sets (`AppBackground`, `Surface`, `TextPrimary`, `Did`, …); they switch automatically. Light-mode references: `L-*.dc.html`. Check-in cards keep their rich colours and white text in both themes. In light mode the trail scene uses a pale sky: sky #D7E6F7, peaks #A3B4E0 and #7F92C8, snow cap white.

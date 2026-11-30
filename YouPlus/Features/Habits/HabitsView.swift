@@ -109,6 +109,7 @@ private struct EmptyHabitsState: View {
     }
 }
 
+#if DEBUG
 #Preview("Dark with habits") {
     HabitsView()
         .modelContainer(PreviewData.container(prefill: true))
@@ -126,3 +127,4 @@ private struct EmptyHabitsState: View {
         .modelContainer(PreviewData.container(prefill: false))
         .preferredColorScheme(.dark)
 }
+#endif

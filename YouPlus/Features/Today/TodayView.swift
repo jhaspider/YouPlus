@@ -8,6 +8,9 @@ struct TodayView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var scrollY: CGFloat = 0
     @State private var showingCheckIn = false
+    @State private var showingLateCheckIn = false
+    @State private var lateCards: [Habit] = []
+    @State private var lateDay: Date = .now
     @State private var autoOpenChecked = false
 
     private var checkInTime: Int {
@@ -22,8 +25,11 @@ struct TodayView: View {
             let cards = TonightPlan.cards(habits: habits, answers: answers)
             CheckInView(cards: cards)
         }
+        .fullScreenCover(isPresented: $showingLateCheckIn) {
+            CheckInView(cards: lateCards, today: lateDay)
+        }
         .onReceive(NotificationCenter.default.publisher(for: .youPlusCheckinTapped)) { _ in
-            presentIfPossible()
+            openCheckIn()
         }
     }
 
@@ -50,7 +56,8 @@ struct TodayView: View {
                     countLine: "\(TodayFilter.countPhrase(dueHabits.count)) to keep in mind today.",
                     dayNumber: dayNumber,
                     miniOpacity: miniBadgeOpacity,
-                    miniScale: miniBadgeScale
+                    miniScale: miniBadgeScale,
+                    showsTestBadge: DevTools.isTestModeOn
                 )
                 .padding(.horizontal, Spacing.screenSide)
                 .padding(.top, 64)
@@ -99,31 +106,76 @@ struct TodayView: View {
         .task {
             guard !autoOpenChecked else { return }
             autoOpenChecked = true
+            if checkLateCheckIn(now: now) { return }
             if case .open = pillState { showingCheckIn = true }
         }
     }
 
+    /// If the app opens before noon and yesterday has unanswered habits, show
+    /// the "Answer last night" flow before Today. SPEC §3 "Late check-in".
+    /// Returns true if we opened the sheet, so the caller can skip the normal
+    /// "auto-open today" path.
+    private func checkLateCheckIn(now: Date) -> Bool {
+        let calendar = Calendar.current
+        guard EditWindow.isBeforeNoonToday(now: now, calendar: calendar) else { return false }
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) else {
+            return false
+        }
+        let cards = TonightPlan.cards(habits: habits, answers: answers, today: yesterday, calendar: calendar)
+        guard !cards.isEmpty else { return false }
+        lateDay = yesterday
+        lateCards = cards
+        showingLateCheckIn = true
+        return true
+    }
+
     @ViewBuilder
     private func pill(state: CheckInPill.State) -> some View {
-        if case .open = state {
-            Button {
-                showingCheckIn = true
-            } label: {
-                CheckInPillView(state: state, checkInTime: checkInTime)
+        let effectiveState = pillStateHonouringTestMode(state)
+        if isPillTappable(effectiveState) {
+            Button { openCheckIn() } label: {
+                CheckInPillView(
+                    state: effectiveState,
+                    checkInTime: checkInTime,
+                    labelOverride: DevTools.isTestModeOn && !isDoneOrNothingDue(state)
+                        ? "Test mode · check-in open"
+                        : nil
+                )
             }
             .buttonStyle(.plain)
         } else {
-            CheckInPillView(state: state, checkInTime: checkInTime)
+            CheckInPillView(state: effectiveState, checkInTime: checkInTime)
         }
     }
 
-    private func presentIfPossible() {
-        let cards = TonightPlan.cards(habits: habits, answers: answers)
-        let minutesNow = Calendar.current.component(.hour, from: .now) * 60
-            + Calendar.current.component(.minute, from: .now)
-        if !cards.isEmpty && minutesNow >= checkInTime {
-            showingCheckIn = true
+    /// In Test mode, pretend the pill is `.open` whenever it would otherwise
+    /// be `.before`. Nothing-due and done pass through untouched.
+    private func pillStateHonouringTestMode(_ state: CheckInPill.State) -> CheckInPill.State {
+        guard DevTools.isTestModeOn else { return state }
+        switch state {
+        case .before: return .open
+        default: return state
         }
+    }
+
+    private func isDoneOrNothingDue(_ state: CheckInPill.State) -> Bool {
+        switch state {
+        case .nothingDue, .done: return true
+        default: return false
+        }
+    }
+
+    private func isPillTappable(_ state: CheckInPill.State) -> Bool {
+        switch state {
+        case .open: return true
+        case .before, .nothingDue, .done: return false
+        }
+    }
+
+    private func openCheckIn() {
+        let cards = TonightPlan.cards(habits: habits, answers: answers)
+        guard !cards.isEmpty else { return }
+        showingCheckIn = true
     }
 
     // MARK: - scroll-driven state
@@ -151,6 +203,7 @@ struct TodayView: View {
     }
 }
 
+#if DEBUG
 #Preview("Day 12 · Dark") {
     TodayView()
         .modelContainer(PreviewData.container(prefill: true))
@@ -168,3 +221,4 @@ struct TodayView: View {
         .modelContainer(PreviewData.container(prefill: false))
         .preferredColorScheme(.dark)
 }
+#endif

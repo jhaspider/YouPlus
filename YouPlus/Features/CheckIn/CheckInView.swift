@@ -19,6 +19,7 @@ struct CheckInView: View {
     @State private var topCardOpacity: Double = 1
     @State private var isAnswering = false
     @State private var showDone = false
+    @State private var showChangeAnswer = false
 
     private let today: Date
 
@@ -37,7 +38,11 @@ struct CheckInView: View {
                 DayDoneView(
                     didCount: session.didCount,
                     total: session.cards.count,
-                    onDone: { dismiss() }
+                    onDone: {
+                        NotificationCenter.default.post(name: .youPlusGoToProgress, object: nil)
+                        dismiss()
+                    },
+                    onChangeAnswer: { showChangeAnswer = true }
                 )
                 .transition(.opacity)
             } else {
@@ -45,6 +50,9 @@ struct CheckInView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: showDone)
+        .sheet(isPresented: $showChangeAnswer) {
+            NavigationStack { ChangeAnswerView(day: today) }
+        }
     }
 
     // MARK: - main layout

@@ -19,8 +19,8 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
 @media (prefers-reduced-motion: reduce){.breathe,.sunglow{animation:none}}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E1A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8; display: flex; flex-direction: column">
-  <main style="flex-grow: 1; display: flex; flex-direction: column; padding: 64px 28px 16px; overflow: hidden">
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #0E0E1A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8; display: flex; flex-direction: column">
+  <main style="flex-grow: 1; display: flex; flex-direction: column; padding: 64px 28px 0; overflow: hidden">
 
     <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px">
       <div style="display: flex; flex-direction: column; gap: 6px">
@@ -46,7 +46,7 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
 
     <div tabindex="0" aria-label="Today" onScroll="{{onScroll}}" style="margin-top: 20px; flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: none">
       <section aria-label="Day 1" style="position: relative; z-index: 2; height: {{heroH}}px; margin-bottom: {{heroGap}}px">
-        <div style="position: absolute; inset: 0; border-radius: {{heroR}}px; overflow: hidden; background: #1A1B45; opacity: {{heroO}}; transform: translateY({{heroY}}px) scale({{heroS}}); transform-origin: 100% 0%">
+        <div style="position: absolute; inset: 0; border-radius: 26px; overflow: hidden; background: #1A1B45">
           <svg role="img" aria-label="Day 1: the start of a trail up a big mountain, with the sun rising behind it." width="334" height="230" viewBox="0 0 334 230" style="display: block; width: 100%; height: 230px" preserveAspectRatio="xMidYMid slice">
             <circle class="sunglow" cx="236" cy="86" r="62" fill="#FFC46B" opacity="0.14"></circle>
             <circle cx="236" cy="86" r="34" fill="#FFC46B"></circle>
@@ -64,7 +64,7 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
       </section>
 
       <h2 style="margin: 0 0 10px; font-size: 13px; font-weight: 600; color: #A3A3B8">Today</h2>
-      <ul style="list-style: none; margin: 0; padding: 0 0 24px; display: flex; flex-direction: column; gap: 10px">
+      <ul style="list-style: none; margin: 0; padding: 0 0 190px; display: flex; flex-direction: column; gap: 10px">
       <sc-for list="{{items}}" as="r" hint-placeholder-count="3">
         <li style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: #15152A">
           <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: {{r.tint}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
@@ -80,29 +80,18 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
       </ul>
     </div>
 
-    <div class="breathe" role="timer" aria-label="Check-in at 9:30 PM, {{left}} to go" style="position: relative; flex-shrink: 0; margin-top: 12px; min-height: 46px; border-radius: 23px; overflow: hidden; background: #15152A; border: 1px solid #26264A">
-      <div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 0; width: {{pct}}%; background: {{did}}; opacity: 0.16"></div>
-      <div style="position: relative; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 18px">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{did}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-        <span style="flex-grow: 1; font-size: 15px; font-weight: 600">Check-in at 9:30</span>
-        <span style="font-size: 13px; color: #A3A3B8">in {{left}}</span>
-      </div>
-    </div>
   </main>
 
-  <nav aria-label="Main" style="display: flex; justify-content: space-around; padding: 10px 16px 30px; background: #0E0E1A">
-    <a href="TodayDay1.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; padding: 6px; text-decoration: none; font-size: 11px; font-weight: 600; color: #F4F4F8">
-      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
-      Today
-    </a>
-    <a href="ProgressDay1.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; padding: 6px; text-decoration: none; font-size: 11px; font-weight: 600; color: #7A7A94">
-      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"></path><path d="M14 7h6v6"></path></svg>
-      Progress
-    </a>
-    <a href="Habits.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; padding: 6px; text-decoration: none; font-size: 11px; font-weight: 600; color: #7A7A94">
-      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg>
-      Habits
-    </a>
+  <a href="Main.dc.html" class="breathe" aria-label="Check-in at 9:30 PM, in {{left}}" style="position: absolute; left: {{accL}}px; right: 16px; bottom: {{accB}}px; height: 48px; box-sizing: border-box; border-radius: 24px; overflow: hidden; background: rgba(28,28,48,0.78); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 30px rgba(0,0,0,0.35); text-decoration: none; color: #F4F4F8; transition: left 0.35s ease, bottom 0.35s ease; z-index: 5">
+    <div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 0; width: {{pct}}%; background: {{did}}; opacity: 0.18"></div>
+    <span style="position: relative; height: 100%; display: flex; align-items: center; gap: 10px; padding: 0 18px">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{did}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      <span style="flex-grow: 1; font-size: 15px; font-weight: 600; white-space: nowrap">Check-in at 9:30</span>
+      <span style="font-size: 13px; color: #A3A3B8; white-space: nowrap">in {{left}}</span>
+    </span>
+  </a>
+  <nav aria-label="Main" style="position: absolute; left: 16px; bottom: 28px; width: {{tabW}}px; height: 62px; box-sizing: border-box; border-radius: 31px; overflow: hidden; background: rgba(28,28,48,0.78); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 30px rgba(0,0,0,0.35); transition: width 0.35s ease; z-index: 5">
+    <sc-if value="{{expanded}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 2px; padding: 4px; box-sizing: border-box; width: 100%; height: 100%"><a href="TodayDay1.dc.html" aria-current="page" style="flex: 1 1 0; height: 52px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; font-size: 10.5px; font-weight: 600; color: #F4F4F8; background: rgba(255,255,255,0.12)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Today</a><a href="ProgressDay1.dc.html" style="flex: 1 1 0; height: 52px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; font-size: 10.5px; font-weight: 600; color: #A3A3B8; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"></path><path d="M14 7h6v6"></path></svg>Progress</a><a href="Habits.dc.html" style="flex: 1 1 0; height: 52px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; font-size: 10.5px; font-weight: 600; color: #A3A3B8; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg>Habits</a></div></sc-if><sc-if value="{{collapsed}}" hint-placeholder-val="{{ false }}"><a href="TodayDay1.dc.html" aria-label="Today, show tabs" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #F4F4F8"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></a></sc-if>
   </nav>
 </div>
 </x-dc>
@@ -120,8 +109,8 @@ class Component extends DCLogic {
     const list = this.allItems();
     const n = Math.max(1, Math.min(list.length, this.props.count ?? 6));
     const y = (this.state && this.state.y) || 0;
-    const p = Math.min(1, y / 200);
-    const o = Math.max(0, Math.min(1, (p - 0.5) / 0.5));
+    const o = Math.max(0, Math.min(1, (y - 110) / 120));
+    const collapsed = y > 40;
     return {
       pct,
       left,
@@ -131,13 +120,14 @@ class Component extends DCLogic {
       onScroll: (e) => { const y = e.currentTarget.scrollTop; if (Math.abs(y - ((this.state && this.state.y) || 0)) > 1 || y === 0) this.setState({ y }); },
       heroH: 230,
       heroGap: 24,
-      heroY: Math.round(y * 1.0),
-      heroS: (1 - 0.76 * p).toFixed(3),
-      heroR: Math.round(26 + p * 90),
-      heroO: Math.max(0, 1 - Math.max(0, (p - 0.55) / 0.45)).toFixed(2),
       miniO: o.toFixed(2),
       miniS: (0.6 + 0.4 * o).toFixed(3),
-      miniHidden: o < 0.5 ? 'true' : 'false'
+      miniHidden: o < 0.5 ? 'true' : 'false',
+      collapsed,
+      expanded: !collapsed,
+      tabW: collapsed ? 62 : 358,
+      accL: collapsed ? 88 : 16,
+      accB: collapsed ? 35 : 100
     };
   }
   allItems() {

@@ -5,6 +5,8 @@ import UserNotifications
 /// observes it and switches to Today.
 extension Notification.Name {
     static let youPlusCheckinTapped = Notification.Name("YouPlusCheckinTapped")
+    /// Posted by DayDoneView's Done button so RootView switches to Progress.
+    static let youPlusGoToProgress = Notification.Name("YouPlusGoToProgress")
 }
 
 final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {

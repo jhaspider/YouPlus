@@ -62,6 +62,7 @@ struct ReminderCard: View {
     }
 }
 
+#if DEBUG
 #Preview("Dark") {
     VStack(spacing: 10) {
         ReminderCard(habit: PreviewData.walk)
@@ -83,3 +84,4 @@ struct ReminderCard: View {
     .background(Color.appBackground)
     .preferredColorScheme(.light)
 }
+#endif

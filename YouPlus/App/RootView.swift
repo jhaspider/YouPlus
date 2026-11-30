@@ -31,6 +31,9 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: .youPlusCheckinTapped)) { _ in
             selectedTab = .today
         }
+        .onReceive(NotificationCenter.default.publisher(for: .youPlusGoToProgress)) { _ in
+            selectedTab = .progress
+        }
     }
 
     private var preferredScheme: ColorScheme? {
@@ -47,6 +50,7 @@ struct RootView: View {
     }
 }
 
+#if DEBUG
 #Preview("Light with habits") {
     RootView()
         .modelContainer(PreviewData.container(prefill: true))
@@ -63,3 +67,4 @@ struct RootView: View {
     RootView()
         .modelContainer(PreviewData.container(prefill: false))
 }
+#endif

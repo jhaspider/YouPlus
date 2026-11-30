@@ -4,72 +4,72 @@ You+ is an iPhone habit app: reminders by day, a 30-second Did/Missed check-in a
 
 Read `docs/SPEC.md` before any work. It is the source of truth for behaviour. The screens in `design/screens/` are the source of truth for look and layout.
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+ **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
-## Think Before Coding
+ ## Think Before Coding
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+ **Don't assume. Don't hide confusion. Surface tradeoffs.**
 
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+ Before implementing:
+ - State your assumptions explicitly. If uncertain, ask.
+ - If multiple interpretations exist, present them - don't pick silently.
+ - If a simpler approach exists, say so. Push back when warranted.
+ - If something is unclear, stop. Name what's confusing. Ask.
 
-## Simplicity First
+ ## Simplicity First
 
-**Minimum code that solves the problem. Nothing speculative.**
+ **Minimum code that solves the problem. Nothing speculative.**
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
+ - No features beyond what was asked.
+ - No abstractions for single-use code.
+ - No "flexibility" or "configurability" that wasn't requested.
+ - No error handling for impossible scenarios.
+ - If you write 200 lines and it could be 50, rewrite it.
 
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+ Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
-## Surgical Changes
+ ## Surgical Changes
 
-**Touch only what you must. Clean up only your own mess.**
+ **Touch only what you must. Clean up only your own mess.**
 
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
+ When editing existing code:
+ - Don't "improve" adjacent code, comments, or formatting.
+ - Don't refactor things that aren't broken.
+ - Match existing style, even if you'd do it differently.
+ - If you notice unrelated dead code, mention it - don't delete it.
 
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
+ When your changes create orphans:
+ - Remove imports/variables/functions that YOUR changes made unused.
+ - Don't remove pre-existing dead code unless asked.
 
-The test: Every changed line should trace directly to the user's request.
+ The test: Every changed line should trace directly to the user's request.
 
-## Goal-Driven Execution
+ ## Goal-Driven Execution
 
-**Define success criteria. Loop until verified.**
+ **Define success criteria. Loop until verified.**
 
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
+ Transform tasks into verifiable goals:
+ - "Add validation" → "Write tests for invalid inputs, then make them pass"
+ - "Fix the bug" → "Write a test that reproduces it, then make it pass"
+ - "Refactor X" → "Ensure tests pass before and after"
 
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
+ For multi-step tasks, state a brief plan:
+ ```
+ 1. [Step] → verify: [check]
+ 2. [Step] → verify: [check]
+ 3. [Step] → verify: [check]
+ ```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+ Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
----
+ ---
 
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+ **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
 ## Stack
-- Swift and SwiftUI, iOS 17 or later, iPhone only
+- Swift and SwiftUI, iOS 26 or later, iPhone only (needed for the floating tab bar and its bottom accessory)
 - SwiftData for storage on the phone
 - UserNotifications for the nightly reminder (local only)
 - No third-party packages unless I approve one first
@@ -112,6 +112,13 @@ docs/             SPEC.md, BUILD-PLAN.md
 - A plus sign shown on its own is never green; green means Did.
 - Respect Reduce Motion: no breathing or collapse animation when it's on.
 - Minimum tap target 44 pt. Every icon-only button has an accessibility label. Support Dynamic Type.
+
+## Dev mode and Live mode
+- **Dev mode = Debug builds** (Run from Xcode). **Live mode = Release builds** (Archive for TestFlight or the App Store).
+- All developer tools live inside `#if DEBUG … #endif`, so they are compiled out of Release builds, not just hidden. This includes the Settings "Developer" section, the Test mode logic, the flush actions and the TEST badge.
+- Keep dev code in one place: `Features/Settings/DeveloperSection.swift` and `Logic/DevTools.swift`. Elsewhere, read a single flag, `DevTools.isTestModeOn`, which is always `false` in Release builds.
+- Never let Test mode change saved data rules in Live mode. Unit tests must cover the Release behaviour (Test mode off).
+- Before any TestFlight or App Store upload: archive in Release, install it, and confirm the Developer section and TEST badge are gone.
 
 ## Commands
 - Build and test: `xcodebuild test -scheme YouPlus -destination 'platform=iOS Simulator,name=iPhone 17'`

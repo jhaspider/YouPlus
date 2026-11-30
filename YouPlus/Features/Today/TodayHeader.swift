@@ -6,13 +6,21 @@ struct TodayHeader: View {
     let dayNumber: Int
     let miniOpacity: Double
     let miniScale: Double
+    /// Debug-only marker. Callers pass `DevTools.isTestModeOn` — always
+    /// `false` in Release, so the badge never renders.
+    var showsTestBadge: Bool = false
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(formattedDate)
-                    .font(.screenTitle)
-                    .foregroundStyle(Color.textPrimary)
+                HStack(spacing: 8) {
+                    Text(formattedDate)
+                        .font(.screenTitle)
+                        .foregroundStyle(Color.textPrimary)
+                    if showsTestBadge {
+                        TestBadge()
+                    }
+                }
                 Text(countLine)
                     .font(AppFont.body(14))
                     .foregroundStyle(Color.textSecondary)
@@ -34,5 +42,21 @@ struct TodayHeader: View {
         formatter.locale = Locale(identifier: "en_GB")
         formatter.dateFormat = "EEEE, d MMM"
         return formatter.string(from: date)
+    }
+}
+
+private struct TestBadge: View {
+    var body: some View {
+        Text("TEST")
+            .font(AppFont.body(10, weight: .bold))
+            .tracking(1)
+            .foregroundStyle(Color.warning)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .overlay(
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .stroke(Color.warning, lineWidth: 1)
+            )
+            .accessibilityLabel("Test mode on")
     }
 }
