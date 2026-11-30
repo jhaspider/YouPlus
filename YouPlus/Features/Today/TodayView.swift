@@ -7,6 +7,8 @@ struct TodayView: View {
     @Query private var settingsList: [AppSettings]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var scrollY: CGFloat = 0
+    @State private var showingCheckIn = false
+    @State private var autoOpenChecked = false
 
     private var checkInTime: Int {
         settingsList.first?.checkInTime ?? (21 * 60 + 30)
@@ -15,6 +17,13 @@ struct TodayView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             content(now: context.date)
+        }
+        .fullScreenCover(isPresented: $showingCheckIn) {
+            let cards = TonightPlan.cards(habits: habits, answers: answers)
+            CheckInView(cards: cards)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .youPlusCheckinTapped)) { _ in
+            presentIfPossible()
         }
     }
 
@@ -82,10 +91,38 @@ struct TodayView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            CheckInPillView(state: pillState, checkInTime: checkInTime)
+            pill(state: pillState)
                 .padding(.horizontal, Spacing.screenSide)
                 .padding(.top, 12)
                 .padding(.bottom, 4)
+        }
+        .task {
+            guard !autoOpenChecked else { return }
+            autoOpenChecked = true
+            if case .open = pillState { showingCheckIn = true }
+        }
+    }
+
+    @ViewBuilder
+    private func pill(state: CheckInPill.State) -> some View {
+        if case .open = state {
+            Button {
+                showingCheckIn = true
+            } label: {
+                CheckInPillView(state: state, checkInTime: checkInTime)
+            }
+            .buttonStyle(.plain)
+        } else {
+            CheckInPillView(state: state, checkInTime: checkInTime)
+        }
+    }
+
+    private func presentIfPossible() {
+        let cards = TonightPlan.cards(habits: habits, answers: answers)
+        let minutesNow = Calendar.current.component(.hour, from: .now) * 60
+            + Calendar.current.component(.minute, from: .now)
+        if !cards.isEmpty && minutesNow >= checkInTime {
+            showingCheckIn = true
         }
     }
 
