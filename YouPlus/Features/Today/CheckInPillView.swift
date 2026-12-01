@@ -8,6 +8,9 @@ struct CheckInPillView: View {
     /// Replaces the computed text when set (e.g. "Test mode · check-in open"
     /// from Today). Accessibility label follows the override.
     var labelOverride: String? = nil
+    /// Compact form for `.tabViewBottomAccessory` inline placement — no fill
+    /// bar, no countdown, just the headline text. SPEC §4 "Check-in pill".
+    var isCompact: Bool = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var breathingOn = false
@@ -21,7 +24,7 @@ struct CheckInPillView: View {
                 .font(AppFont.body(15, weight: .semibold))
                 .foregroundStyle(Color.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if case .before(let countdown, _) = state {
+            if !isCompact, case .before(let countdown, _) = state {
                 Text("in \(countdown)")
                     .font(.small)
                     .foregroundStyle(Color.textSecondary)
@@ -29,14 +32,14 @@ struct CheckInPillView: View {
         }
         .padding(.horizontal, 18)
         .frame(maxWidth: .infinity, minHeight: 46)
-        .background(alignment: .leading) { fillBar }
-        .background(Color.surface)
+        .background(alignment: .leading) { if !isCompact { fillBar } }
+        .background(isCompact ? AnyShapeStyle(.clear) : AnyShapeStyle(Color.surface))
         .clipShape(Capsule())
-        .overlay(Capsule().stroke(Color.border, lineWidth: 1))
-        .scaleEffect(breathingOn ? 1.02 : 1.0)
+        .overlay(Capsule().stroke(isCompact ? Color.clear : Color.border, lineWidth: 1))
+        .scaleEffect(breathingOn && !isCompact ? 1.02 : 1.0)
         .shadow(
-            color: Color.did.opacity(breathingOn ? 0.18 : 0),
-            radius: breathingOn ? 28 : 0
+            color: Color.did.opacity(breathingOn && !isCompact ? 0.18 : 0),
+            radius: breathingOn && !isCompact ? 28 : 0
         )
         .animation(
             breathingEnabled && !reduceMotion
