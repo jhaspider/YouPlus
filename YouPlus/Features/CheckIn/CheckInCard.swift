@@ -2,8 +2,10 @@ import SwiftUI
 
 /// SPEC §4 "Check-in" · design `08-check-in.dc.html`.
 ///
-/// One full-bleed card in the habit's darkened colour. Runs edge to edge,
-/// only the two bottom corners are rounded (36 pt). Top controls (close,
+/// One full-bleed card in the habit's darkened colour. Runs edge to edge
+/// with all four corners rounded 44 pt (continuous) to match the device's
+/// corner radius — at rest it looks full-screen, once it moves it reads as
+/// a card. Content is clipped to the same shape. Top controls (close,
 /// "Tonight · X of Y", Undo) sit inside the card. The DID / MISSED stamps
 /// fade in as the parent drags the card horizontally.
 struct CheckInCard: View {
@@ -31,21 +33,14 @@ struct CheckInCard: View {
             stamps
         }
         .foregroundStyle(.white)
+        .clipShape(RoundedRectangle(cornerRadius: 44, style: .continuous))
     }
 
     // MARK: - card background
 
     private var cardShape: some View {
-        UnevenRoundedRectangle(
-            cornerRadii: RectangleCornerRadii(
-                topLeading: 0,
-                bottomLeading: 36,
-                bottomTrailing: 36,
-                topTrailing: 0
-            ),
-            style: .continuous
-        )
-        .fill(habit.color.cardBackground)
+        RoundedRectangle(cornerRadius: 44, style: .continuous)
+            .fill(habit.color.cardBackground)
     }
 
     // MARK: - card content

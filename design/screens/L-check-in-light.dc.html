@@ -17,7 +17,13 @@ a{color:#5E5E72}a:hover{color:#14142A}
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F6F2; font-family: Inter, system-ui, sans-serif; color: #14142A; display: flex; flex-direction: column; padding: 0">
 
   <div style="position: relative; flex: 1 1 0; min-height: 0">
-    <article onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" style="position: absolute; inset: 0; box-sizing: border-box; padding: 62px 28px 32px; border-radius: 0 0 36px 36px; background: {{card.bg}}; color: #F4F4F8; display: flex; flex-direction: column; touch-action: pan-y; cursor: grab; user-select: none; transform: translateX({{dx}}px) rotate({{rot}}deg); transform-origin: 50% 100%; transition: {{trans}}">
+    <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}">
+      <div aria-hidden="true" style="position: absolute; inset: 0; box-sizing: border-box; padding: 62px 28px 32px; border-radius: 44px; background: {{nextBg}}; color: #F4F4F8; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; transform: scale({{nextS}}); opacity: {{nextO}}; transition: {{trans}}">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 42px; font-weight: 700; line-height: 1.02; letter-spacing: -0.01em">{{nextCard.name}}</h2>
+        <p style="margin: 0 0 66px; font-size: 19px; line-height: 1.35; color: rgba(255,255,255,0.88)">{{nextCard.q}}</p>
+      </div>
+    </sc-if>
+    <article onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" style="position: absolute; inset: 0; box-sizing: border-box; padding: 62px 28px 32px; border-radius: 44px; overflow: hidden; box-shadow: {{shadow}}; background: {{card.bg}}; color: #F4F4F8; display: flex; flex-direction: column; touch-action: pan-y; cursor: grab; user-select: none; transform: translateX({{dx}}px) rotate({{rot}}deg); transform-origin: 50% 100%; transition: {{trans}}, box-shadow 0.2s ease">
       <span aria-hidden="true" style="position: absolute; top: 120px; left: 28px; padding: 6px 14px; border-radius: 10px; border: 2.5px solid {{did}}; color: {{did}}; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; transform: rotate(-10deg); opacity: {{didO}}">DID</span>
       <span aria-hidden="true" style="position: absolute; top: 120px; right: 28px; padding: 6px 14px; border-radius: 10px; border: 2.5px solid {{missed}}; color: {{missed}}; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; transform: rotate(10deg); opacity: {{missO}}">MISSED</span>
       <div style="display: flex; align-items: center; justify-content: space-between; margin: -14px -14px 0">
@@ -95,6 +101,10 @@ class Component extends DCLogic {
       missed: this.props.missed ?? '#C8551F',
       card: cards[i],
       nextBg: cards[i + 1] ? cards[i + 1].bg : '#E7E6E0',
+      nextCard: cards[i + 1] || cards[i],
+      nextS: (0.92 + 0.08 * Math.min(1, Math.abs(dx) / limit)).toFixed(3),
+      nextO: (0.5 + 0.5 * Math.min(1, Math.abs(dx) / limit)).toFixed(2),
+      shadow: dx !== 0 || this.state.drag ? '0 24px 60px rgba(0,0,0,0.55)' : 'none',
       thirdBg: cards[i + 2] ? cards[i + 2].bg : '#E7E6E0',
       hasNext: i + 1 < cards.length,
       hasThird: i + 2 < cards.length,

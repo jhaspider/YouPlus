@@ -19,6 +19,12 @@ struct CheckInSession: Equatable {
         cards.indices.contains(index) ? cards[index] : nil
     }
 
+    /// The card drawn behind the current one, Tinder-style. Nil on the last card.
+    var nextCard: Habit? {
+        let nextIndex = index + 1
+        return cards.indices.contains(nextIndex) ? cards[nextIndex] : nil
+    }
+
     var isComplete: Bool { index >= cards.count }
 
     var didCount: Int { answers.values.filter { $0 == .did }.count }

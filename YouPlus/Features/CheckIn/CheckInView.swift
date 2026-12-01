@@ -5,9 +5,10 @@ import UIKit
 #endif
 
 /// SPEC §4 "Check-in" · design `08-check-in.dc.html`.
-/// A single full-bleed card in the habit's colour, no tab bar, no stack
-/// behind it. Swipe left for Missed, right for Did; or tap the pills below.
-/// Each answer saves immediately so closing midway keeps what's done.
+/// A full-bleed card in the habit's colour, Tinder-style: the next card sits
+/// behind it at 92 % size and half opacity, growing to full size as you drag.
+/// Swipe left for Missed, right for Did; or tap the pills below. Each answer
+/// saves immediately so closing midway keeps what's done.
 struct CheckInView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -79,24 +80,58 @@ struct CheckInView: View {
     @ViewBuilder
     private var cardLayer: some View {
         if let habit = session.currentCard {
-            CheckInCard(
-                habit: habit,
-                position: session.index + 1,
-                total: session.cards.count,
-                progress: Double(session.index) / Double(max(session.cards.count, 1)),
-                canUndo: session.index > 0,
-                dragX: reduceMotion ? 0 : dragX,
-                onClose: { dismiss() },
-                onUndo: { undo() }
-            )
-            .offset(x: reduceMotion ? 0 : (dragX + exitOffsetX))
-            .rotationEffect(
-                .degrees(reduceMotion ? 0 : Double((dragX + exitOffsetX) / 22)),
-                anchor: .bottom
-            )
-            .opacity(cardOpacity)
-            .gesture(dragGesture)
+            ZStack {
+                if let next = session.nextCard {
+                    BehindCheckInCard(habit: next)
+                        .scaleEffect(reduceMotion ? 0.92 : behindScale)
+                        .opacity(reduceMotion ? 0.5 : behindOpacity)
+                        .allowsHitTesting(false)
+                }
+
+                CheckInCard(
+                    habit: habit,
+                    position: session.index + 1,
+                    total: session.cards.count,
+                    progress: Double(session.index) / Double(max(session.cards.count, 1)),
+                    canUndo: session.index > 0,
+                    dragX: reduceMotion ? 0 : dragX,
+                    onClose: { dismiss() },
+                    onUndo: { undo() }
+                )
+                .offset(x: reduceMotion ? 0 : (dragX + exitOffsetX))
+                .rotationEffect(
+                    .degrees(reduceMotion ? 0 : Double((dragX + exitOffsetX) / 22)),
+                    anchor: .bottom
+                )
+                .shadow(
+                    color: Color.black.opacity(isCardLifted ? 0.45 : 0),
+                    radius: isCardLifted ? 24 : 0,
+                    x: 0, y: isCardLifted ? 18 : 0
+                )
+                .animation(.easeOut(duration: 0.2), value: isCardLifted)
+                .opacity(cardOpacity)
+                .gesture(dragGesture)
+            }
         }
+    }
+
+    // Behind-card interpolation per SPEC §4 "next card behind": 0.92 → 1.0
+    // scale and 0.5 → 1.0 opacity over the ±swipeThreshold drag range.
+    private var dragFraction: Double {
+        min(1, abs(Double(dragX)) / Double(swipeThreshold))
+    }
+
+    private var behindScale: Double {
+        0.92 + 0.08 * dragFraction
+    }
+
+    private var behindOpacity: Double {
+        0.5 + 0.5 * dragFraction
+    }
+
+    /// Soft shadow only while the top card is being dragged or flying off.
+    private var isCardLifted: Bool {
+        dragX != 0 || isAnswering
     }
 
     // MARK: - buttons

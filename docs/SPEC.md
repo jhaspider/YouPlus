@@ -130,6 +130,7 @@ Apple Music style, using the iOS 26 floating tab bar.
   - below the controls: the habit icon in a 64 pt circle
   - bottom: the habit name (Space Grotesk 42 bold), the question under it, then a thin divider and the benefit line in smaller text
 - **Buttons:** two wide pills under the card: **Missed** (outline, × in the Missed colour) and **Did** (filled Did colour, ✓). Under them a quiet hint: "or swipe the card: left for Missed, right for Did".
+- **Card shape:** all four corners rounded (about 44 pt, matching the screen's corners), so it looks full-screen at rest and reads as a card once it moves. While dragging it gets a soft shadow, and the next habit's card shows behind it, growing from 92% to full size as you drag (Tinder-style).
 - **Swipe:** the full-screen card stays swipeable. It follows your finger sideways and tilts slightly from its bottom edge. A "DID" stamp (Did colour) fades in at the top left as you drag right, and a "MISSED" stamp (Missed colour) at the top right as you drag left. Past about 110 pt it slides off (right = Did, left = Missed) and the next habit's card slides in; otherwise it springs back. Vertical scrolling isn't used on this screen. Haptic tap on each answer.
 - After the last card → Day done.
 - If nothing is due today, don't show the check-in; the pill says "Nothing due tonight".
