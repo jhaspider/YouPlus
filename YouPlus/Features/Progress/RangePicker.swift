@@ -19,7 +19,7 @@ struct RangePicker: View {
                         .frame(minWidth: 44, minHeight: 36)
                         .background(
                             Capsule().fill(
-                                window == selection ? Color.surface : Color.clear
+                                window == selection ? Color.track : Color.clear
                             )
                         )
                         .contentShape(Capsule())

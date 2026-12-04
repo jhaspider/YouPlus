@@ -294,4 +294,120 @@ final class ExportTests: XCTestCase {
         let d = date(2026, 1, 9)
         XCTAssertEqual(Export.fileName(for: d), "youplus-export-2026-01-09.json")
     }
+
+    // MARK: - broken file changes nothing
+
+    private func fillContext(_ context: ModelContext) throws {
+        let habits = sampleHabits()
+        let answers = sampleAnswers(for: habits)
+        for h in habits { context.insert(h) }
+        for a in answers { context.insert(a) }
+        context.insert(sampleSettings())
+        try context.save()
+    }
+
+    private func snapshot(_ context: ModelContext) throws -> (habits: [Habit], answers: [Answer], settings: [AppSettings]) {
+        let habits = try context.fetch(FetchDescriptor<Habit>(sortBy: [SortDescriptor(\.sortOrder)]))
+        let answers = try context.fetch(FetchDescriptor<Answer>(sortBy: [SortDescriptor(\.answeredAt)]))
+        let settings = try context.fetch(FetchDescriptor<AppSettings>())
+        return (habits, answers, settings)
+    }
+
+    func testBrokenJSONLeavesExistingDataUntouched() throws {
+        let container = try ModelContainer(
+            for: Habit.self, Answer.self, AppSettings.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = ModelContext(container)
+        try fillContext(context)
+        let before = try snapshot(context)
+
+        let garbage = Data("not json at all {".utf8)
+        XCTAssertThrowsError(try Export.applyImport(garbage, into: context))
+
+        let after = try snapshot(context)
+        XCTAssertEqual(after.habits.map(\.id), before.habits.map(\.id))
+        XCTAssertEqual(after.answers.map(\.habitId), before.answers.map(\.habitId))
+        XCTAssertEqual(after.answers.map(\.day), before.answers.map(\.day))
+        XCTAssertEqual(after.settings.first?.checkInTime, before.settings.first?.checkInTime)
+        XCTAssertEqual(after.settings.first?.appearance, before.settings.first?.appearance)
+    }
+
+    func testJSONMissingRequiredFieldsLeavesExistingDataUntouched() throws {
+        let container = try ModelContainer(
+            for: Habit.self, Answer.self, AppSettings.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = ModelContext(container)
+        try fillContext(context)
+        let before = try snapshot(context)
+
+        // Valid JSON but wrong shape — missing version/habits/answers/settings.
+        let wrongShape = Data(#"{ "hello": "world" }"#.utf8)
+        XCTAssertThrowsError(try Export.applyImport(wrongShape, into: context))
+
+        let after = try snapshot(context)
+        XCTAssertEqual(after.habits.count, before.habits.count)
+        XCTAssertEqual(after.answers.count, before.answers.count)
+        XCTAssertEqual(after.settings.count, before.settings.count)
+    }
+
+    // MARK: - paused habits and edited answers round trip
+
+    func testPausedHabitSurvivesRoundTrip() throws {
+        let habits = sampleHabits()
+        let pausedSource = habits.first { $0.pausedAt != nil }
+        XCTAssertNotNil(pausedSource, "sample should include a paused habit")
+
+        let doc = Export.makeDocument(
+            habits: habits,
+            answers: [],
+            settings: sampleSettings(),
+            exportedAt: date(2026, 11, 29)
+        )
+        let data = try Export.encode(doc)
+
+        let container = try ModelContainer(
+            for: Habit.self, Answer.self, AppSettings.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = ModelContext(container)
+        try Export.applyImport(data, into: context)
+
+        let imported = try context.fetch(FetchDescriptor<Habit>())
+        let pausedImported = imported.first { $0.id == pausedSource?.id }
+        XCTAssertNotNil(pausedImported)
+        XCTAssertEqual(pausedImported?.pausedAt, pausedSource?.pausedAt)
+    }
+
+    func testEditedAnswerSurvivesRoundTrip() throws {
+        let habits = sampleHabits()
+        let answers = sampleAnswers(for: habits)
+        let editedSource = answers.first { $0.editedAt != nil }
+        XCTAssertNotNil(editedSource, "sample should include an edited answer")
+
+        let doc = Export.makeDocument(
+            habits: habits,
+            answers: answers,
+            settings: sampleSettings(),
+            exportedAt: date(2026, 11, 29)
+        )
+        let data = try Export.encode(doc)
+
+        let container = try ModelContainer(
+            for: Habit.self, Answer.self, AppSettings.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = ModelContext(container)
+        try Export.applyImport(data, into: context)
+
+        let imported = try context.fetch(FetchDescriptor<Answer>())
+        let editedImported = imported.first { $0.editedAt != nil }
+        XCTAssertNotNil(editedImported)
+        XCTAssertEqual(editedImported?.habitId, editedSource?.habitId)
+        XCTAssertEqual(editedImported?.day, editedSource?.day)
+        XCTAssertEqual(editedImported?.value, editedSource?.value)
+        XCTAssertEqual(editedImported?.editedAt, editedSource?.editedAt)
+        XCTAssertEqual(editedImported?.answeredAt, editedSource?.answeredAt)
+    }
 }

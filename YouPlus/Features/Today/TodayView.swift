@@ -4,6 +4,7 @@ import SwiftData
 struct TodayView: View {
     @Query(sort: \Habit.sortOrder) private var habits: [Habit]
     @Query(sort: \Answer.day) private var answers: [Answer]
+    @Query private var settingsList: [AppSettings]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var scrollY: CGFloat = 0
 
@@ -19,16 +20,34 @@ struct TodayView: View {
         let dueHabits = TodayFilter.habitsDueToday(habits, on: now, calendar: calendar)
         let dayNumber = DayProgress.dayNumber(answers: answers, today: now, calendar: calendar)
         let weekPos = DayProgress.weekPosition(answers: answers, today: now, calendar: calendar)
+        let lastExportedAt = settingsList.first?.lastExportedAt
+        let showsExportReminder = ExportReminder.shouldShowReminder(
+            answers: answers,
+            lastExportedAt: lastExportedAt,
+            now: now
+        )
+        let countLine: String = {
+            if showsExportReminder {
+                let count = ExportReminder.unexportedDayCount(
+                    answers: answers,
+                    lastExportedAt: lastExportedAt,
+                    calendar: calendar
+                )
+                return ExportReminder.reminderLine(dayCount: count)
+            }
+            return "\(TodayFilter.countPhrase(dueHabits.count)) to keep in mind today."
+        }()
 
         ZStack {
             Color.appBackground.ignoresSafeArea()
             VStack(spacing: 0) {
                 TodayHeader(
                     date: now,
-                    countLine: "\(TodayFilter.countPhrase(dueHabits.count)) to keep in mind today.",
+                    countLine: countLine,
                     dayNumber: dayNumber,
                     miniOpacity: miniBadgeOpacity,
                     miniScale: miniBadgeScale,
+                    countLineIsWarning: showsExportReminder,
                     showsTestBadge: DevTools.isTestModeOn
                 )
                 .padding(.horizontal, Spacing.screenSide)

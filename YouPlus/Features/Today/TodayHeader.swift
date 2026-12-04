@@ -6,6 +6,9 @@ struct TodayHeader: View {
     let dayNumber: Int
     let miniOpacity: Double
     let miniScale: Double
+    /// SPEC §4: when answers have been waiting to be exported for more than
+    /// 7 days, the count line is replaced with the export reminder in Warning.
+    var countLineIsWarning: Bool = false
     /// Debug-only marker. Callers pass `DevTools.isTestModeOn` — always
     /// `false` in Release, so the badge never renders.
     var showsTestBadge: Bool = false
@@ -23,7 +26,7 @@ struct TodayHeader: View {
                 }
                 Text(countLine)
                     .font(AppFont.body(14))
-                    .foregroundStyle(Color.textSecondary)
+                    .foregroundStyle(countLineIsWarning ? Color.warning : Color.textSecondary)
                     .lineLimit(2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

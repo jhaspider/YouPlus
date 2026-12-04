@@ -109,14 +109,15 @@ struct TrailScene: View {
     }
 
     private var dayLabel: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let palette = TrailPalette.for(scheme: colorScheme)
+        return VStack(alignment: .leading, spacing: 6) {
             Text("Day \(dayNumber)")
                 .font(AppFont.display(34))
-                .foregroundStyle(Color(red: 0xF4/255, green: 0xF4/255, blue: 0xF8/255))
+                .foregroundStyle(palette.dayNumber)
             if dayNumber != 1 {
                 Text("of showing up")
                     .font(AppFont.body(13))
-                    .foregroundStyle(Color(red: 0xC9/255, green: 0xC9/255, blue: 0xEE/255))
+                    .foregroundStyle(palette.daySubtitle)
             }
         }
     }

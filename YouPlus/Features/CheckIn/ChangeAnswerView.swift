@@ -36,7 +36,7 @@ struct ChangeAnswerView: View {
                     VStack(spacing: 0) {
                         ForEach(dueHabits, id: \.id) { habit in
                             row(for: habit)
-                            Divider().overlay(Color.surface)
+                            Divider().overlay(Color.border)
                         }
                     }
                     .padding(.horizontal, Spacing.screenSide)
@@ -221,7 +221,7 @@ private struct MissedDidSwitch: View {
             pill(label: "Did", selected: value == .did, kind: .did, action: onDid)
         }
         .padding(3)
-        .background(Color.surface, in: Capsule())
+        .background(Color.track, in: Capsule())
     }
 
     private enum Kind { case missed, did }

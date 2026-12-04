@@ -266,8 +266,9 @@ struct SettingsView: View {
             let data = try Data(contentsOf: url)
             try Export.applyImport(data, into: modelContext)
             showJustSaved = false
+            Task { await ReminderCoordinator.rescheduleFromContext(modelContext) }
         } catch {
-            importError = "This doesn't look like a You+ export file: \(error.localizedDescription)"
+            importError = "This doesn't look like a You+ export file."
         }
     }
 }
