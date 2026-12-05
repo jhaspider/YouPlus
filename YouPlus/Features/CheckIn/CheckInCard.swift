@@ -10,6 +10,9 @@ import SwiftUI
 /// fade in as the parent drags the card horizontally.
 struct CheckInCard: View {
     let habit: Habit
+    /// "About last night · Thu 26 Nov" when this card is a previous-day
+    /// answer per SPEC §4 "Check-in". Nil for same-day cards.
+    let aboutLastNightLabel: String?
     /// 1-based position in the session for the header text.
     let position: Int
     let total: Int
@@ -113,6 +116,9 @@ struct CheckInCard: View {
 
     private var textBlock: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if let aboutLastNightLabel {
+                aboutLastNightChip(label: aboutLastNightLabel)
+            }
             Text(habit.name)
                 .font(AppFont.display(42))
                 .lineLimit(3)
@@ -134,6 +140,20 @@ struct CheckInCard: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private func aboutLastNightChip(label: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "arrow.uturn.backward")
+                .font(.system(size: 11, weight: .bold))
+            Text(label)
+                .font(AppFont.body(13, weight: .semibold))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(Color.white.opacity(0.16), in: Capsule())
+        .accessibilityLabel(label)
     }
 
     // MARK: - stamps
@@ -186,6 +206,7 @@ struct CheckInCard: View {
     VStack(spacing: 0) {
         CheckInCard(
             habit: PreviewData.walk,
+            aboutLastNightLabel: nil,
             position: 2,
             total: 5,
             progress: 0.2,
@@ -199,9 +220,26 @@ struct CheckInCard: View {
     .preferredColorScheme(.dark)
 }
 
+#Preview("Dark · about last night") {
+    CheckInCard(
+        habit: PreviewData.walk,
+        aboutLastNightLabel: "About last night · Thu 26 Nov",
+        position: 1,
+        total: 5,
+        progress: 0,
+        canUndo: false,
+        dragX: 0,
+        onClose: {},
+        onUndo: {}
+    )
+    .background(Color.appBackground)
+    .preferredColorScheme(.dark)
+}
+
 #Preview("Light · dragging right") {
     CheckInCard(
         habit: PreviewData.readWeekdays,
+        aboutLastNightLabel: nil,
         position: 1,
         total: 5,
         progress: 0,

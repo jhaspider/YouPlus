@@ -22,9 +22,12 @@ struct CheckInView: View {
     @State private var showDone = false
     @State private var showChangeAnswer = false
 
+    /// The calendar day the "Change an answer" sheet edits when opened from
+    /// Day done. Defaults to today (the sameDay cards' target); previousDay
+    /// cards persist to their own `day`, independent of this value.
     private let today: Date
 
-    init(cards: [Habit], today: Date = .now) {
+    init(cards: [TonightCard], today: Date = .now) {
         _session = State(initialValue: CheckInSession(cards: cards))
         self.today = today
     }
@@ -79,17 +82,18 @@ struct CheckInView: View {
 
     @ViewBuilder
     private var cardLayer: some View {
-        if let habit = session.currentCard {
+        if let current = session.currentCard {
             ZStack {
                 if let next = session.nextCard {
-                    BehindCheckInCard(habit: next)
+                    BehindCheckInCard(habit: next.habit)
                         .scaleEffect(reduceMotion ? 0.92 : behindScale)
                         .opacity(reduceMotion ? 0.5 : behindOpacity)
                         .allowsHitTesting(false)
                 }
 
                 CheckInCard(
-                    habit: habit,
+                    habit: current.habit,
+                    aboutLastNightLabel: current.aboutLastNight ? aboutLastNightLabel(for: current.day) : nil,
                     position: session.index + 1,
                     total: session.cards.count,
                     progress: Double(session.index) / Double(max(session.cards.count, 1)),
@@ -241,7 +245,7 @@ struct CheckInView: View {
             isAnswering = false
             return
         }
-        persist(habitId: card.id, value: value)
+        persist(habitId: card.habit.id, day: card.day, value: value)
         var next = session
         next.answer(value)
         var t = Transaction()
@@ -260,8 +264,8 @@ struct CheckInView: View {
 
     private func undo() {
         guard session.index > 0, !isAnswering else { return }
-        let toClear = session.cards[session.index - 1].id
-        removePersisted(habitId: toClear)
+        let previous = session.cards[session.index - 1]
+        removePersisted(habitId: previous.habit.id, day: previous.day)
         var next = session
         next.undo()
         var t = Transaction()
@@ -277,9 +281,8 @@ struct CheckInView: View {
 
     // MARK: - persistence
 
-    private func persist(habitId: UUID, value: AnswerValue) {
-        let calendar = Calendar.current
-        let dayStart = calendar.startOfDay(for: today)
+    private func persist(habitId: UUID, day: Date, value: AnswerValue) {
+        let dayStart = Calendar.current.startOfDay(for: day)
         if let existing = fetchAnswer(habitId: habitId, dayStart: dayStart) {
             existing.value = value
             existing.editedAt = .now
@@ -289,9 +292,8 @@ struct CheckInView: View {
         try? modelContext.save()
     }
 
-    private func removePersisted(habitId: UUID) {
-        let calendar = Calendar.current
-        let dayStart = calendar.startOfDay(for: today)
+    private func removePersisted(habitId: UUID, day: Date) {
+        let dayStart = Calendar.current.startOfDay(for: day)
         if let existing = fetchAnswer(habitId: habitId, dayStart: dayStart) {
             modelContext.delete(existing)
             try? modelContext.save()
@@ -306,6 +308,17 @@ struct CheckInView: View {
         return (try? modelContext.fetch(descriptor))?.first
     }
 
+    // MARK: - about-last-night chip label
+
+    /// "About last night · Thu 26 Nov" for a previous-day card whose answer
+    /// is being saved for `day`.
+    private func aboutLastNightLabel(for day: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.dateFormat = "EEE d MMM"
+        return "About last night · \(formatter.string(from: day))"
+    }
+
     // MARK: - haptic
 
     private func playHaptic() {
@@ -317,19 +330,19 @@ struct CheckInView: View {
 
 #if DEBUG
 #Preview("Dark") {
-    CheckInView(cards: [PreviewData.walk, PreviewData.readWeekdays, PreviewData.monthly])
+    CheckInView(cards: PreviewData.sampleTonightCards())
         .modelContainer(PreviewData.container(prefill: false))
         .preferredColorScheme(.dark)
 }
 
 #Preview("Light") {
-    CheckInView(cards: [PreviewData.walk, PreviewData.readWeekdays, PreviewData.monthly])
+    CheckInView(cards: PreviewData.sampleTonightCards())
         .modelContainer(PreviewData.container(prefill: false))
         .preferredColorScheme(.light)
 }
 
 #Preview("One card · Dark") {
-    CheckInView(cards: [PreviewData.walk])
+    CheckInView(cards: PreviewData.sampleTonightCards(sameDayOnly: true))
         .modelContainer(PreviewData.container(prefill: false))
         .preferredColorScheme(.dark)
 }

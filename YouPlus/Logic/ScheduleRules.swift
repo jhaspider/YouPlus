@@ -4,8 +4,8 @@ import Foundation
 enum ScheduleRules {
     static func isDue(_ habit: Habit, on date: Date, calendar: Calendar = .current) -> Bool {
         let targetDay = calendar.startOfDay(for: date)
-        let createdDay = calendar.startOfDay(for: habit.createdAt)
-        if targetDay < createdDay { return false }
+        let startDay = calendar.startOfDay(for: habit.effectiveStartDate)
+        if targetDay < startDay { return false }
 
         if let pausedAt = habit.pausedAt {
             let pausedDay = calendar.startOfDay(for: pausedAt)
@@ -15,7 +15,7 @@ enum ScheduleRules {
         return matches(
             schedule: habit.schedule,
             on: targetDay,
-            createdDay: createdDay,
+            startDay: startDay,
             calendar: calendar
         )
     }
@@ -23,7 +23,7 @@ enum ScheduleRules {
     private static func matches(
         schedule: Schedule,
         on day: Date,
-        createdDay: Date,
+        startDay: Date,
         calendar: Calendar
     ) -> Bool {
         switch schedule {
@@ -48,7 +48,7 @@ enum ScheduleRules {
 
         case .everyNDays(let n):
             guard n > 0 else { return false }
-            let diff = calendar.dateComponents([.day], from: createdDay, to: day).day ?? 0
+            let diff = calendar.dateComponents([.day], from: startDay, to: day).day ?? 0
             return diff % n == 0
         }
     }

@@ -22,9 +22,14 @@ struct HabitEditor: View {
     @State private var yearlyMonth: Int = Calendar.current.component(.month, from: .now)
     @State private var yearlyDay: Int = Calendar.current.component(.day, from: .now)
     @State private var timeMinutes: Int? = nil
+    /// Nil means "Today" (the Starts chip default). Otherwise the user picked
+    /// a specific future day.
+    @State private var startDate: Date? = nil
+    @State private var asksAbout: AsksAbout = .sameDay
 
-    // Delete sheet
+    // Sheets
     @State private var showDelete = false
+    @State private var showStartPicker = false
 
     // Snapshot of the original values to detect "dirty" when editing a paused habit.
     @State private var originalSnapshot: Snapshot?
@@ -33,6 +38,7 @@ struct HabitEditor: View {
         var name: String
         var schedule: Schedule
         var time: Int?
+        var asksAbout: AsksAbout
     }
 
     private var editingHabit: Habit? {
@@ -53,6 +59,12 @@ struct HabitEditor: View {
                     optionalControl
                     timeSection
                         .padding(.top, 40)
+                    if editingHabit == nil {
+                        startsSection
+                            .padding(.top, 36)
+                    }
+                    asksAboutSection
+                        .padding(.top, 36)
                     nextLine
                         .padding(.top, 28)
                     if editingHabit != nil {
@@ -70,6 +82,21 @@ struct HabitEditor: View {
                 .padding(.top, Spacing.screenTop)
                 .padding(.bottom, 40)
             }
+        }
+        .sheet(isPresented: $showStartPicker) {
+            StartDateSheet(
+                initialDate: startDate ?? Calendar.current.date(
+                    byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)
+                ) ?? .now,
+                onCancel: { showStartPicker = false },
+                onPick: { picked in
+                    startDate = Calendar.current.startOfDay(for: picked)
+                    showStartPicker = false
+                }
+            )
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(32)
         }
         .sheet(isPresented: $showDelete) {
             if let habit = editingHabit {
@@ -170,6 +197,116 @@ struct HabitEditor: View {
         }
     }
 
+    // SPEC §4 "Add a habit": Starts chips — Today (default) and Later…
+    // Later… opens the start-date sheet; after a pick the chip reads the date.
+    private var startsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Starts")
+                .font(.small)
+                .foregroundStyle(Color.textTertiary)
+            HStack(spacing: 8) {
+                chip(
+                    label: "Today",
+                    icon: nil,
+                    isOn: startDate == nil
+                ) {
+                    startDate = nil
+                }
+                chip(
+                    label: laterChipLabel,
+                    icon: "calendar",
+                    isOn: startDate != nil
+                ) {
+                    showStartPicker = true
+                }
+            }
+        }
+    }
+
+    private var laterChipLabel: String {
+        guard let startDate else { return "Later…" }
+        return chipDateLabel(for: startDate)
+    }
+
+    private func chipDateLabel(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.dateFormat = "EEE d MMM"
+        return formatter.string(from: date)
+    }
+
+    @ViewBuilder
+    private func chip(
+        label: String, icon: String?, isOn: Bool, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if let icon {
+                    Image(systemName: icon)
+                        .font(.system(size: 13, weight: .regular))
+                }
+                Text(label)
+                    .font(AppFont.body(14, weight: .medium))
+            }
+            .foregroundStyle(isOn ? Color.appBackground : Color.textPrimary)
+            .padding(.horizontal, 16)
+            .frame(minHeight: Spacing.chipHeight)
+            .background(
+                Capsule().fill(isOn ? Color.textPrimary : Color.clear)
+            )
+            .overlay(
+                Capsule().stroke(isOn ? Color.textPrimary : Color.border, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    // SPEC §4 "Add a habit": Ask about chips with "Tonight we'll ask: '{askQ}'"
+    // preview underneath. Editable in Edit mode too (change applies from
+    // tomorrow per SPEC §3 "Editing a habit").
+    private var asksAboutSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Ask about")
+                .font(.small)
+                .foregroundStyle(Color.textTertiary)
+            HStack(spacing: 8) {
+                chip(label: "That day", icon: nil, isOn: asksAbout == .sameDay) {
+                    asksAbout = .sameDay
+                }
+                chip(label: "The day before", icon: nil, isOn: asksAbout == .previousDay) {
+                    asksAbout = .previousDay
+                }
+            }
+            questionPreview
+                .padding(.top, 2)
+        }
+    }
+
+    private var questionPreview: some View {
+        let askQ = previewQuestion()
+        return (
+            Text("Tonight we'll ask: ")
+                .foregroundStyle(Color.textTertiary)
+            + Text("“\(askQ)”")
+                .foregroundStyle(Color.textSecondary)
+        )
+        .font(.small)
+        .lineSpacing(2)
+    }
+
+    private func previewQuestion() -> String {
+        let trimmed = trimmedName
+        let verb = trimmed.isEmpty ? "do it" : lowercasedFirst(trimmed)
+        let suffix = asksAbout == .previousDay ? "yesterday?" : "today?"
+        return "Did you \(verb) \(suffix)"
+    }
+
+    private func lowercasedFirst(_ s: String) -> String {
+        guard let first = s.first else { return s }
+        return String(first).lowercased() + s.dropFirst()
+    }
+
     private var nextLine: some View {
         Text(buildNextLine())
             .font(AppFont.body(14))
@@ -248,7 +385,8 @@ struct HabitEditor: View {
         return snapshot != Snapshot(
             name: trimmedName,
             schedule: currentSchedule,
-            time: timeMinutes
+            time: timeMinutes,
+            asksAbout: asksAbout
         )
     }
 
@@ -260,7 +398,9 @@ struct HabitEditor: View {
 
     private func loadFromMode() {
         guard case .edit(let habit) = mode else {
-            originalSnapshot = Snapshot(name: "", schedule: .daily, time: nil)
+            originalSnapshot = Snapshot(
+                name: "", schedule: .daily, time: nil, asksAbout: .sameDay
+            )
             return
         }
         name = habit.name
@@ -284,10 +424,12 @@ struct HabitEditor: View {
             everyN = n
         }
         timeMinutes = habit.time
+        asksAbout = habit.asksAbout
         originalSnapshot = Snapshot(
             name: habit.name,
             schedule: habit.schedule,
-            time: habit.time
+            time: habit.time,
+            asksAbout: habit.asksAbout
         )
     }
 
@@ -309,6 +451,8 @@ struct HabitEditor: View {
                 schedule: currentSchedule,
                 time: timeMinutes,
                 createdAt: .now,
+                startDate: startDate,
+                asksAbout: asksAbout,
                 pausedAt: nil,
                 sortOrder: nextOrder
             )
@@ -325,6 +469,7 @@ struct HabitEditor: View {
             habit.name = finalName
             habit.schedule = currentSchedule
             habit.time = timeMinutes
+            habit.asksAbout = asksAbout
             if habit.pausedAt != nil { habit.pausedAt = nil }
             try? modelContext.save()
         }
@@ -337,11 +482,18 @@ struct HabitEditor: View {
 
     private func buildNextLine() -> String {
         guard scheduleIsValid else { return "Pick a day" }
-        let createdAt = editingHabit?.createdAt ?? .now
+        // Count upcoming dates from the effective start date: the chosen
+        // Later… day for a new habit, or the habit's existing start when
+        // editing. ScheduleRules.isDue won't match before that day.
+        let effectiveStart: Date = {
+            if let habit = editingHabit { return habit.effectiveStartDate }
+            return startDate ?? .now
+        }()
+        let searchFrom = max(Date.now, effectiveStart)
         let dates = NextDates.upcoming(
             schedule: currentSchedule,
-            createdAt: createdAt,
-            from: .now,
+            createdAt: effectiveStart,
+            from: searchFrom,
             count: 2
         )
         guard let first = dates.first else { return "Pick a day" }
@@ -377,6 +529,251 @@ struct HabitEditor: View {
     }
 }
 
+/// SPEC §4 "Add a habit": bottom sheet with a month calendar for the Later…
+/// start-date chip (design `07c-add-habit-start-date.dc.html`). Past days and
+/// today are dimmed and disabled; the picked day fills in the Did colour.
+struct StartDateSheet: View {
+    let initialDate: Date
+    let onCancel: () -> Void
+    let onPick: (Date) -> Void
+
+    @State private var monthAnchor: Date
+    @State private var picked: Date
+
+    private let calendar: Calendar
+
+    init(
+        initialDate: Date,
+        calendar: Calendar = .current,
+        onCancel: @escaping () -> Void,
+        onPick: @escaping (Date) -> Void
+    ) {
+        var cal = calendar
+        cal.firstWeekday = 2 // Monday — matches the design.
+        self.calendar = cal
+        let anchor = cal.date(
+            from: cal.dateComponents([.year, .month], from: initialDate)
+        ) ?? initialDate
+        _monthAnchor = State(initialValue: anchor)
+        _picked = State(initialValue: cal.startOfDay(for: initialDate))
+        self.initialDate = initialDate
+        self.onCancel = onCancel
+        self.onPick = onPick
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("When should it start?")
+                .font(AppFont.display(22))
+                .foregroundStyle(Color.textPrimary)
+                .padding(.top, 18)
+
+            monthHeader
+                .padding(.top, 16)
+
+            weekdayHeader
+                .padding(.top, 6)
+
+            monthGrid
+                .padding(.top, 6)
+
+            Spacer(minLength: 16)
+
+            HStack(spacing: 10) {
+                Button(action: onCancel) {
+                    Text("Cancel")
+                        .font(AppFont.body(16, weight: .semibold))
+                        .foregroundStyle(Color.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .overlay(Capsule().stroke(Color.border, lineWidth: 1.5))
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    onPick(picked)
+                } label: {
+                    Text("Start \(shortLabel(for: picked))")
+                        .font(AppFont.body(16, weight: .semibold))
+                        .foregroundStyle(Color.onDid)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .background(Color.did, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(!canConfirm)
+                .opacity(canConfirm ? 1 : 0.35)
+            }
+            .padding(.bottom, 24)
+        }
+        .padding(.horizontal, 22)
+        .background(Color.appBackground.ignoresSafeArea())
+    }
+
+    private var monthHeader: some View {
+        HStack {
+            Button {
+                shiftMonth(-1)
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(canGoBack ? Color.textPrimary : Color.textTertiary)
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .disabled(!canGoBack)
+            .accessibilityLabel("Previous month")
+
+            Spacer()
+
+            Text(monthLabel)
+                .font(AppFont.body(16, weight: .semibold))
+                .foregroundStyle(Color.textPrimary)
+
+            Spacer()
+
+            Button {
+                shiftMonth(1)
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Color.textPrimary)
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Next month")
+        }
+    }
+
+    private var weekdayHeader: some View {
+        HStack(spacing: 2) {
+            ForEach(["M", "T", "W", "T", "F", "S", "S"], id: \.self) { letter in
+                Text(letter)
+                    .font(AppFont.body(12, weight: .semibold))
+                    .foregroundStyle(Color.textTertiary)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var monthGrid: some View {
+        let cells = buildMonthCells()
+        return LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7),
+            spacing: 2
+        ) {
+            ForEach(cells.indices, id: \.self) { idx in
+                cell(cells[idx])
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func cell(_ day: DayCell) -> some View {
+        if let date = day.date {
+            let isPicked = calendar.isDate(date, inSameDayAs: picked)
+            let selectable = day.isSelectable
+            Button {
+                picked = date
+            } label: {
+                Text("\(calendar.component(.day, from: date))")
+                    .font(AppFont.body(15, weight: isPicked ? .bold : .medium))
+                    .foregroundStyle(cellTextColor(isPicked: isPicked, selectable: selectable))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(
+                        Circle()
+                            .fill(isPicked ? Color.did : Color.clear)
+                            .frame(width: 40, height: 40)
+                    )
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!selectable)
+            .accessibilityLabel(fullLabel(for: date, selectable: selectable))
+        } else {
+            Color.clear.frame(minHeight: 44)
+        }
+    }
+
+    private func cellTextColor(isPicked: Bool, selectable: Bool) -> Color {
+        if isPicked { return Color.onDid }
+        return selectable ? Color.textPrimary : Color.textTertiary.opacity(0.6)
+    }
+
+    // MARK: - calendar helpers
+
+    private struct DayCell {
+        let date: Date?
+        let isSelectable: Bool
+    }
+
+    /// Only "tomorrow onward" is selectable per SPEC: past days and today are dimmed.
+    private var earliestSelectable: Date {
+        calendar.date(
+            byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)
+        ) ?? .now
+    }
+
+    private var canConfirm: Bool {
+        picked >= earliestSelectable
+    }
+
+    private var canGoBack: Bool {
+        guard let currentMonth = calendar.date(
+            from: calendar.dateComponents([.year, .month], from: .now)
+        ) else { return true }
+        return monthAnchor > currentMonth
+    }
+
+    private var monthLabel: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.dateFormat = "LLLL yyyy"
+        return formatter.string(from: monthAnchor)
+    }
+
+    private func shiftMonth(_ delta: Int) {
+        if let shifted = calendar.date(byAdding: .month, value: delta, to: monthAnchor) {
+            monthAnchor = shifted
+        }
+    }
+
+    private func buildMonthCells() -> [DayCell] {
+        guard let range = calendar.range(of: .day, in: .month, for: monthAnchor),
+              let firstOfMonth = calendar.date(
+                from: calendar.dateComponents([.year, .month], from: monthAnchor)
+              )
+        else { return [] }
+
+        // Monday = 2 in Gregorian; convert weekday to leading-blank count.
+        let leading = (calendar.component(.weekday, from: firstOfMonth) + 7 - calendar.firstWeekday) % 7
+
+        var cells: [DayCell] = Array(repeating: DayCell(date: nil, isSelectable: false), count: leading)
+        for day in range {
+            guard let date = calendar.date(
+                byAdding: .day, value: day - 1, to: firstOfMonth
+            ) else { continue }
+            let dayStart = calendar.startOfDay(for: date)
+            cells.append(DayCell(date: dayStart, isSelectable: dayStart >= earliestSelectable))
+        }
+        return cells
+    }
+
+    private func shortLabel(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.dateFormat = "EEE d MMM"
+        return formatter.string(from: date)
+    }
+
+    private func fullLabel(for date: Date, selectable: Bool) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.dateFormat = "EEEE d MMMM"
+        let base = formatter.string(from: date)
+        return selectable ? base : "\(base), not available"
+    }
+}
+
 #if DEBUG
 #Preview("Add · Dark") {
     HabitEditor(mode: .add)
@@ -396,6 +793,24 @@ struct HabitEditor: View {
 
 #Preview("Edit paused · Dark") {
     PreviewHost(prefill: true, kind: .paused, scheme: .dark)
+}
+
+#Preview("Start date sheet · Dark") {
+    StartDateSheet(
+        initialDate: Calendar.current.date(byAdding: .day, value: 2, to: .now) ?? .now,
+        onCancel: {},
+        onPick: { _ in }
+    )
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Start date sheet · Light") {
+    StartDateSheet(
+        initialDate: Calendar.current.date(byAdding: .day, value: 2, to: .now) ?? .now,
+        onCancel: {},
+        onPick: { _ in }
+    )
+    .preferredColorScheme(.light)
 }
 
 private struct PreviewHost: View {

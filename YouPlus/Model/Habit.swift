@@ -1,6 +1,15 @@
 import Foundation
 import SwiftData
 
+/// SPEC §2: which day's performance tonight's card asks about.
+enum AsksAbout: String, Codable, Sendable, CaseIterable {
+    /// Tonight's card asks about today ("Did you do it today?").
+    case sameDay
+    /// Tonight's card asks about yesterday ("Did you sleep by 11:30 last night?"),
+    /// and the answer is saved for yesterday.
+    case previousDay
+}
+
 @Model
 final class Habit {
     var id: UUID
@@ -14,6 +23,11 @@ final class Habit {
     /// Minutes since midnight. Shown on Today; v1 does not fire its own notification.
     var time: Int?
     var createdAt: Date
+    /// Earliest day the habit is due. Optional in storage so older records load;
+    /// callers should read `effectiveStartDate`, which falls back to `createdAt`.
+    var startDate: Date?
+    /// `AsksAbout` raw value; optional for the same reason. Read `asksAbout`.
+    var asksAboutRaw: String?
     var pausedAt: Date?
     var sortOrder: Int
 
@@ -27,6 +41,8 @@ final class Habit {
         schedule: Schedule,
         time: Int?,
         createdAt: Date,
+        startDate: Date? = nil,
+        asksAbout: AsksAbout = .sameDay,
         pausedAt: Date?,
         sortOrder: Int
     ) {
@@ -39,6 +55,8 @@ final class Habit {
         self.scheduleData = (try? JSONEncoder().encode(schedule)) ?? Data()
         self.time = time
         self.createdAt = createdAt
+        self.startDate = startDate
+        self.asksAboutRaw = asksAbout.rawValue
         self.pausedAt = pausedAt
         self.sortOrder = sortOrder
     }
@@ -53,5 +71,18 @@ final class Habit {
     var schedule: Schedule {
         get { (try? JSONDecoder().decode(Schedule.self, from: scheduleData)) ?? .daily }
         set { scheduleData = (try? JSONEncoder().encode(newValue)) ?? Data() }
+    }
+
+    /// SPEC §2: the habit is never due before this date. Older records that
+    /// pre-date the field fall back to `createdAt`.
+    @Transient
+    var effectiveStartDate: Date {
+        startDate ?? createdAt
+    }
+
+    @Transient
+    var asksAbout: AsksAbout {
+        get { asksAboutRaw.flatMap(AsksAbout.init(rawValue:)) ?? .sameDay }
+        set { asksAboutRaw = newValue.rawValue }
     }
 }

@@ -20,6 +20,7 @@ final class TonightPlanTests: XCTestCase {
         schedule: Schedule,
         createdAt: Date,
         pausedAt: Date? = nil,
+        asksAbout: AsksAbout = .sameDay,
         sortOrder: Int
     ) -> Habit {
         Habit(
@@ -31,14 +32,15 @@ final class TonightPlanTests: XCTestCase {
             schedule: schedule,
             time: nil,
             createdAt: createdAt,
+            asksAbout: asksAbout,
             pausedAt: pausedAt,
             sortOrder: sortOrder
         )
     }
 
-    // MARK: - order
+    // MARK: - order within sameDay group
 
-    func testCardOrderIsDailyFirstThenSortOrder() {
+    func testSameDayCardsOrderedBySortOrder() {
         let today = date(2026, 1, 9) // Friday
         let items = [
             habit(name: "Fri thing", schedule: .weekly([.friday]), createdAt: date(2026, 1, 1), sortOrder: 0),
@@ -50,7 +52,11 @@ final class TonightPlanTests: XCTestCase {
         let cards = TonightPlan.cards(
             habits: items, answers: [], today: today, calendar: calendar
         )
-        XCTAssertEqual(cards.map(\.name), ["Walk", "Sleep", "Fri thing", "Weekdays"])
+        XCTAssertEqual(
+            cards.map(\.habit.name),
+            ["Fri thing", "Walk", "Sleep", "Weekdays"]
+        )
+        XCTAssertTrue(cards.allSatisfy { !$0.aboutLastNight })
     }
 
     // MARK: - skipping answered habits
@@ -67,7 +73,7 @@ final class TonightPlanTests: XCTestCase {
         let cards = TonightPlan.cards(
             habits: [walk, read, sleep], answers: answers, today: today, calendar: calendar
         )
-        XCTAssertEqual(cards.map(\.name), ["Walk", "Sleep"])
+        XCTAssertEqual(cards.map(\.habit.name), ["Walk", "Sleep"])
     }
 
     func testAnswersFromOtherDaysDoNotSkip() {
@@ -80,7 +86,7 @@ final class TonightPlanTests: XCTestCase {
         let cards = TonightPlan.cards(
             habits: [walk], answers: answers, today: today, calendar: calendar
         )
-        XCTAssertEqual(cards.map(\.name), ["Walk"])
+        XCTAssertEqual(cards.map(\.habit.name), ["Walk"])
     }
 
     func testEmptyWhenEverythingAnswered() {
@@ -107,6 +113,118 @@ final class TonightPlanTests: XCTestCase {
         let cards = TonightPlan.cards(
             habits: [walk, paused], answers: [], today: today, calendar: calendar
         )
-        XCTAssertEqual(cards.map(\.name), ["Walk"])
+        XCTAssertEqual(cards.map(\.habit.name), ["Walk"])
+    }
+
+    // MARK: - previous-day cards (SPEC §3 "Tonight's cards")
+
+    func testPreviousDayCardsAppearFirstMarkedAboutLastNight() {
+        // Tonight = Fri 9 Jan 2026. Yesterday = Thu 8 Jan.
+        let today = date(2026, 1, 9)
+        let yesterday = date(2026, 1, 8)
+
+        let sleep = habit(
+            name: "Sleep by 11:30", schedule: .daily,
+            createdAt: date(2026, 1, 1), asksAbout: .previousDay, sortOrder: 5
+        )
+        let walk = habit(
+            name: "Walk", schedule: .daily,
+            createdAt: date(2026, 1, 1), asksAbout: .sameDay, sortOrder: 0
+        )
+        let read = habit(
+            name: "Read", schedule: .daily,
+            createdAt: date(2026, 1, 1), asksAbout: .sameDay, sortOrder: 1
+        )
+
+        let cards = TonightPlan.cards(
+            habits: [walk, read, sleep], answers: [],
+            today: today, calendar: calendar
+        )
+        XCTAssertEqual(
+            cards.map(\.habit.name),
+            ["Sleep by 11:30", "Walk", "Read"]
+        )
+        XCTAssertTrue(cards.first?.aboutLastNight == true)
+        XCTAssertEqual(cards.first?.day, yesterday)
+        XCTAssertTrue(cards.dropFirst().allSatisfy { !$0.aboutLastNight })
+        XCTAssertTrue(cards.dropFirst().allSatisfy { $0.day == today })
+    }
+
+    func testPreviousDayCardSavesAnswerForYesterday() {
+        let today = date(2026, 1, 9)
+        let yesterday = date(2026, 1, 8)
+        let sleep = habit(
+            name: "Sleep", schedule: .daily,
+            createdAt: date(2026, 1, 1), asksAbout: .previousDay, sortOrder: 0
+        )
+        let cards = TonightPlan.cards(
+            habits: [sleep], answers: [], today: today, calendar: calendar
+        )
+        XCTAssertEqual(cards.count, 1)
+        XCTAssertEqual(cards[0].day, yesterday)
+    }
+
+    func testPreviousDayCardSkippedWhenAnswerExistsForYesterday() {
+        let today = date(2026, 1, 9)
+        let yesterday = date(2026, 1, 8)
+        let sleep = habit(
+            name: "Sleep", schedule: .daily,
+            createdAt: date(2026, 1, 1), asksAbout: .previousDay, sortOrder: 0
+        )
+        let answers = [
+            Answer(habitId: sleep.id, day: yesterday, value: .did)
+        ]
+        let cards = TonightPlan.cards(
+            habits: [sleep], answers: answers, today: today, calendar: calendar
+        )
+        XCTAssertTrue(cards.isEmpty)
+    }
+
+    func testPreviousDayCardNotShownWhenHabitWasNotDueYesterday() {
+        // Weekly habit set to Fri only, with previousDay.
+        // Tonight = Sat 10 Jan 2026 → yesterday = Fri 9 Jan: due.
+        // Tonight = Fri 9 Jan 2026 → yesterday = Thu 8 Jan: NOT due.
+        let weeklyFri = habit(
+            name: "Weekly Fri", schedule: .weekly([.friday]),
+            createdAt: date(2026, 1, 1),
+            asksAbout: .previousDay, sortOrder: 0
+        )
+        let fri = TonightPlan.cards(
+            habits: [weeklyFri], answers: [], today: date(2026, 1, 9), calendar: calendar
+        )
+        let sat = TonightPlan.cards(
+            habits: [weeklyFri], answers: [], today: date(2026, 1, 10), calendar: calendar
+        )
+        XCTAssertTrue(fri.isEmpty)
+        XCTAssertEqual(sat.count, 1)
+        XCTAssertTrue(sat[0].aboutLastNight)
+    }
+
+    func testMixedOrderPreviousDayGroupFirstEachGroupBySortOrder() {
+        let today = date(2026, 1, 9)
+        // previousDay habits (expected first, sorted by sortOrder):
+        let prevA = habit(
+            name: "PrevA", schedule: .daily, createdAt: date(2026, 1, 1),
+            asksAbout: .previousDay, sortOrder: 3
+        )
+        let prevB = habit(
+            name: "PrevB", schedule: .daily, createdAt: date(2026, 1, 1),
+            asksAbout: .previousDay, sortOrder: 1
+        )
+        // sameDay (expected second):
+        let sameA = habit(
+            name: "SameA", schedule: .daily, createdAt: date(2026, 1, 1),
+            asksAbout: .sameDay, sortOrder: 2
+        )
+        let sameB = habit(
+            name: "SameB", schedule: .daily, createdAt: date(2026, 1, 1),
+            asksAbout: .sameDay, sortOrder: 4
+        )
+
+        let cards = TonightPlan.cards(
+            habits: [sameB, prevA, sameA, prevB], answers: [],
+            today: today, calendar: calendar
+        )
+        XCTAssertEqual(cards.map(\.habit.name), ["PrevB", "PrevA", "SameA", "SameB"])
     }
 }

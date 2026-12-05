@@ -6,7 +6,9 @@ import Foundation
 /// late check-in flow on Today.
 enum EditWindow {
     /// True while `now` is strictly before noon of `day + 1`. At noon the
-    /// answers for `day` lock; one minute before noon they still edit.
+    /// answers for `day` lock; one minute before noon they still edit. For
+    /// previous-day cards pass the *check-in day* (the evening the answer
+    /// was given), not `Answer.day` — use `isEditable(answer:)` for that.
     static func isEditable(
         day: Date,
         now: Date = .now,
@@ -16,6 +18,23 @@ enum EditWindow {
             return false
         }
         return now < deadline
+    }
+
+    /// The edit window is anchored on when the check-in happened (SPEC §3:
+    /// "answers given in a check-in can be changed until 12:00 noon the day
+    /// after that check-in, including 'previous day' answers"). For sameDay
+    /// answers that matches `answer.day`; for previousDay answers the
+    /// `answeredAt` day is one later, so this returns the correct deadline.
+    static func isEditable(
+        answer: Answer,
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) -> Bool {
+        isEditable(
+            day: calendar.startOfDay(for: answer.answeredAt),
+            now: now,
+            calendar: calendar
+        )
     }
 
     /// Noon on the day *after* the start of `day`. Returned at 12:00:00

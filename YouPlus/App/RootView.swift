@@ -12,7 +12,7 @@ struct RootView: View {
     @State private var selectedTab: TabKind = .today
     @State private var showingCheckIn = false
     @State private var showingLateCheckIn = false
-    @State private var lateCards: [Habit] = []
+    @State private var lateCards: [TonightCard] = []
     @State private var lateDay: Date = .now
     @State private var autoOpenChecked = false
 

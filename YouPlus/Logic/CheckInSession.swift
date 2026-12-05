@@ -5,22 +5,22 @@ import Foundation
 /// value-typed so the view's @State drives it, and the view separately
 /// writes each answer to SwiftData the moment it's given.
 struct CheckInSession: Equatable {
-    let cards: [Habit]
+    let cards: [TonightCard]
     private(set) var index: Int
     private(set) var answers: [UUID: AnswerValue]
 
-    init(cards: [Habit]) {
+    init(cards: [TonightCard]) {
         self.cards = cards
         self.index = 0
         self.answers = [:]
     }
 
-    var currentCard: Habit? {
+    var currentCard: TonightCard? {
         cards.indices.contains(index) ? cards[index] : nil
     }
 
     /// The card drawn behind the current one, Tinder-style. Nil on the last card.
-    var nextCard: Habit? {
+    var nextCard: TonightCard? {
         let nextIndex = index + 1
         return cards.indices.contains(nextIndex) ? cards[nextIndex] : nil
     }
@@ -31,19 +31,19 @@ struct CheckInSession: Equatable {
 
     static func == (lhs: CheckInSession, rhs: CheckInSession) -> Bool {
         lhs.index == rhs.index
-            && lhs.cards.map(\.id) == rhs.cards.map(\.id)
+            && lhs.cards.map(\.habit.id) == rhs.cards.map(\.habit.id)
             && lhs.answers == rhs.answers
     }
 
     mutating func answer(_ value: AnswerValue) {
         guard let card = currentCard else { return }
-        answers[card.id] = value
+        answers[card.habit.id] = value
         index += 1
     }
 
     mutating func undo() {
         guard index > 0 else { return }
         index -= 1
-        answers.removeValue(forKey: cards[index].id)
+        answers.removeValue(forKey: cards[index].habit.id)
     }
 }

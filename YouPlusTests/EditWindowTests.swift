@@ -72,4 +72,61 @@ final class EditWindowTests: XCTestCase {
         let onePM = date(2026, 1, 11, 13, 0)
         XCTAssertFalse(EditWindow.isBeforeNoonToday(now: onePM, calendar: calendar))
     }
+
+    // MARK: - previous-day answer edit window (SPEC §3)
+
+    private func answer(day: Date, answeredAt: Date) -> Answer {
+        Answer(habitId: UUID(), day: day, value: .did, answeredAt: answeredAt)
+    }
+
+    func testSameDayAnswerLocksAtNoonAfterAnsweredAt() {
+        // Walk · sameDay · answered Thu 21:30. Editable until noon Fri.
+        let a = answer(
+            day: date(2026, 1, 11),
+            answeredAt: date(2026, 1, 11, 21, 30)
+        )
+        XCTAssertTrue(EditWindow.isEditable(
+            answer: a, now: date(2026, 1, 12, 11, 59), calendar: calendar
+        ))
+        XCTAssertFalse(EditWindow.isEditable(
+            answer: a, now: date(2026, 1, 12, 12, 0), calendar: calendar
+        ))
+    }
+
+    func testPreviousDayAnswerUsesAnsweredAtNotAnswerDay() {
+        // Sleep · previousDay. Answer is for Wed 10 Jan; the check-in happened
+        // Thu 11 Jan at 21:30 (answeredAt). Deadline must be noon Fri 12 Jan,
+        // not noon Thu 11 (which would already be past at 21:30 Thu).
+        let a = answer(
+            day: date(2026, 1, 10),
+            answeredAt: date(2026, 1, 11, 21, 30)
+        )
+        // Right after the check-in: open.
+        XCTAssertTrue(EditWindow.isEditable(
+            answer: a, now: date(2026, 1, 11, 22, 0), calendar: calendar
+        ))
+        // Just before noon the day after the check-in: still open.
+        XCTAssertTrue(EditWindow.isEditable(
+            answer: a, now: date(2026, 1, 12, 11, 59), calendar: calendar
+        ))
+        // Noon the day after the check-in: locked.
+        XCTAssertFalse(EditWindow.isEditable(
+            answer: a, now: date(2026, 1, 12, 12, 0), calendar: calendar
+        ))
+    }
+
+    func testPreviousDayAnswerLocksEvenIfAnswerDayStillWithinOldWindow() {
+        // Edge case: an answer logged late — answerday=Wed, answeredAt=Fri
+        // morning 10:00. Deadline noon Sat, not noon Thu.
+        let a = answer(
+            day: date(2026, 1, 10),
+            answeredAt: date(2026, 1, 13, 10, 0)
+        )
+        XCTAssertTrue(EditWindow.isEditable(
+            answer: a, now: date(2026, 1, 14, 11, 59), calendar: calendar
+        ))
+        XCTAssertFalse(EditWindow.isEditable(
+            answer: a, now: date(2026, 1, 14, 12, 0), calendar: calendar
+        ))
+    }
 }

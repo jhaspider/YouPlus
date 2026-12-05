@@ -11,6 +11,11 @@ struct HabitDTO: Codable, Equatable {
     var schedule: Schedule
     var time: Int?
     var createdAt: Date
+    /// Optional on decode so older v1 exports without the field still load.
+    var startDate: Date?
+    /// Optional on decode so older v1 exports without the field still load;
+    /// defaults to `.sameDay` on the model side when missing.
+    var asksAbout: AsksAbout?
     var pausedAt: Date?
     var sortOrder: Int
 }
@@ -104,6 +109,8 @@ private extension HabitDTO {
             schedule: habit.schedule,
             time: habit.time,
             createdAt: habit.createdAt,
+            startDate: habit.startDate,
+            asksAbout: habit.asksAbout,
             pausedAt: habit.pausedAt,
             sortOrder: habit.sortOrder
         )
@@ -120,6 +127,8 @@ private extension HabitDTO {
             schedule: schedule,
             time: time,
             createdAt: createdAt,
+            startDate: startDate,
+            asksAbout: asksAbout ?? .sameDay,
             pausedAt: pausedAt,
             sortOrder: sortOrder
         )

@@ -19,26 +19,30 @@ final class CheckInSessionTests: XCTestCase {
         )
     }
 
+    private func card(_ name: String, day: Date = Date(timeIntervalSinceReferenceDate: 0), aboutLastNight: Bool = false) -> TonightCard {
+        TonightCard(habit: habit(name), day: day, aboutLastNight: aboutLastNight)
+    }
+
     func testInitialStateHasCurrentCardAndZeroIndex() {
-        let a = habit("A"), b = habit("B")
+        let a = card("A"), b = card("B")
         let session = CheckInSession(cards: [a, b])
         XCTAssertEqual(session.index, 0)
-        XCTAssertEqual(session.currentCard?.id, a.id)
+        XCTAssertEqual(session.currentCard?.habit.id, a.habit.id)
         XCTAssertFalse(session.isComplete)
         XCTAssertEqual(session.answers.count, 0)
     }
 
     func testAnswerAdvancesIndexAndStoresAnswer() {
-        let a = habit("A"), b = habit("B")
+        let a = card("A"), b = card("B")
         var session = CheckInSession(cards: [a, b])
         session.answer(.did)
         XCTAssertEqual(session.index, 1)
-        XCTAssertEqual(session.currentCard?.id, b.id)
-        XCTAssertEqual(session.answers[a.id], .did)
+        XCTAssertEqual(session.currentCard?.habit.id, b.habit.id)
+        XCTAssertEqual(session.answers[a.habit.id], .did)
     }
 
     func testCompleteAfterAnsweringAllCards() {
-        let a = habit("A"), b = habit("B")
+        let a = card("A"), b = card("B")
         var session = CheckInSession(cards: [a, b])
         session.answer(.did)
         session.answer(.missed)
@@ -48,27 +52,27 @@ final class CheckInSessionTests: XCTestCase {
     }
 
     func testUndoRestoresPreviousCardAndRemovesAnswer() {
-        let a = habit("A"), b = habit("B")
+        let a = card("A"), b = card("B")
         var session = CheckInSession(cards: [a, b])
         session.answer(.did)
         XCTAssertEqual(session.index, 1)
-        XCTAssertEqual(session.answers[a.id], .did)
+        XCTAssertEqual(session.answers[a.habit.id], .did)
 
         session.undo()
         XCTAssertEqual(session.index, 0)
-        XCTAssertEqual(session.currentCard?.id, a.id)
-        XCTAssertNil(session.answers[a.id])
+        XCTAssertEqual(session.currentCard?.habit.id, a.habit.id)
+        XCTAssertNil(session.answers[a.habit.id])
     }
 
     func testUndoFromStartIsNoOp() {
-        var session = CheckInSession(cards: [habit("A")])
+        var session = CheckInSession(cards: [card("A")])
         session.undo()
         XCTAssertEqual(session.index, 0)
         XCTAssertEqual(session.answers.count, 0)
     }
 
     func testUndoAfterFinishReopensLastCard() {
-        let a = habit("A"), b = habit("B")
+        let a = card("A"), b = card("B")
         var session = CheckInSession(cards: [a, b])
         session.answer(.did)
         session.answer(.missed)
@@ -76,14 +80,22 @@ final class CheckInSessionTests: XCTestCase {
 
         session.undo()
         XCTAssertEqual(session.index, 1)
-        XCTAssertEqual(session.currentCard?.id, b.id)
-        XCTAssertNil(session.answers[b.id])
-        XCTAssertEqual(session.answers[a.id], .did)
+        XCTAssertEqual(session.currentCard?.habit.id, b.habit.id)
+        XCTAssertNil(session.answers[b.habit.id])
+        XCTAssertEqual(session.answers[a.habit.id], .did)
     }
 
     func testEmptyCardsSessionIsAlreadyComplete() {
         let session = CheckInSession(cards: [])
         XCTAssertTrue(session.isComplete)
         XCTAssertNil(session.currentCard)
+    }
+
+    func testPreviousDayCardCarriesYesterdayAndAboutLastNight() {
+        let yesterday = Date(timeIntervalSinceReferenceDate: 1_000)
+        let c = card("Sleep", day: yesterday, aboutLastNight: true)
+        let session = CheckInSession(cards: [c])
+        XCTAssertEqual(session.currentCard?.day, yesterday)
+        XCTAssertEqual(session.currentCard?.aboutLastNight, true)
     }
 }

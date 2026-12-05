@@ -82,6 +82,25 @@ enum PreviewData {
         [walk, readWeekdays, callFridays, monthly, paused]
     }
 
+    /// Previews need `TonightCard` values now that `CheckInView` / `CheckInSession`
+    /// take cards, not habits. Builds a short sample list; `sameDayOnly` drops
+    /// the previous-day card so one-card previews still render as sameDay.
+    static func sampleTonightCards(
+        sameDayOnly: Bool = false,
+        today: Date = .now
+    ) -> [TonightCard] {
+        let cal = Calendar.current
+        let todayStart = cal.startOfDay(for: today)
+        let yesterdayStart = cal.date(byAdding: .day, value: -1, to: todayStart) ?? todayStart
+        let aboutLast = TonightCard(
+            habit: readWeekdays, day: yesterdayStart, aboutLastNight: true
+        )
+        let sameWalk = TonightCard(habit: walk, day: todayStart, aboutLastNight: false)
+        let sameMonthly = TonightCard(habit: monthly, day: todayStart, aboutLastNight: false)
+        if sameDayOnly { return [sameWalk] }
+        return [aboutLast, sameWalk, sameMonthly]
+    }
+
     @MainActor
     static func container(prefill: Bool) -> ModelContainer {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
