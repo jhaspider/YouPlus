@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add a habit: pick a start date</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A3A3B8}a:hover{color:#F4F4F8}
+input::placeholder{color:#5A5A76}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #0E0E1A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8; display: flex; flex-direction: column; padding: 46px 24px 34px">
+
+  <a href="Habits.dc.html" aria-label="Close" style="width: 44px; height: 44px; margin-left: -12px; display: flex; align-items: center; justify-content: center; color: #A3A3B8">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+  </a>
+
+  <label for="hname" style="margin-top: 16px; font-size: 13px; color: #7A7A94">New habit</label>
+  <input id="hname" type="text" value="{{name}}" onChange="{{setName}}" placeholder="What do you want to do?" style="margin-top: 6px; height: 52px; padding: 0; border: 0; border-bottom: 1.5px solid #2E2E48; background: transparent; color: #F4F4F8; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; outline: none">
+
+  <span id="flabel" style="margin-top: 30px; font-size: 13px; color: #7A7A94">How often</span>
+  <div role="radiogroup" aria-labelledby="flabel" style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px">
+    <sc-for list="{{freqs}}" as="f" hint-placeholder-count="6">
+      <button role="radio" aria-checked="{{f.pressed}}" onClick="{{f.pick}}" style="min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid {{f.edge}}; background: {{f.bg}}; color: {{f.text}}; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">{{f.label}}</button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{is.weekly}}" hint-placeholder-val="{{ true }}">
+    <div style="margin-top: 16px; display: flex; justify-content: space-between">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+        <button onClick="{{d.pick}}" aria-label="{{d.full}}" aria-pressed="{{d.pressed}}" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid {{d.edge}}; background: {{d.bg}}; color: {{d.text}}; font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 600; padding: 0; cursor: pointer">{{d.short}}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{is.custom}}" hint-placeholder-val="{{ false }}">
+    <div style="margin-top: 28px; display: flex; align-items: center; gap: 16px">
+      <button onClick="{{dec}}" aria-label="Fewer days" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #2E2E48; background: transparent; color: #F4F4F8; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+      </button>
+      <span style="font-size: 17px">Every <strong style="font-family: 'Space Grotesk', sans-serif">{{every}}</strong> days</span>
+      <button onClick="{{inc}}" aria-label="More days" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #2E2E48; background: transparent; color: #F4F4F8; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <span style="margin-top: 26px; font-size: 13px; color: #7A7A94">Time <span style="color: #5A5A76">· optional</span></span>
+  <sc-if value="{{timeOff}}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{addTime}}" style="margin-top: 12px; align-self: flex-start; min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px; border: 1px dashed #3A3A52; background: transparent; color: #C9C9DA; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+      Add a time
+    </button>
+  </sc-if>
+  <sc-if value="{{timeOn}}" hint-placeholder-val="{{ true }}">
+    <div style="margin-top: 12px; display: flex; align-items: center; gap: 16px">
+      <button onClick="{{earlier}}" aria-label="Earlier" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #2E2E48; background: transparent; color: #F4F4F8; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+      </button>
+      <span aria-live="polite" style="min-width: 108px; text-align: center; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700">{{timeLabel}}</span>
+      <button onClick="{{later}}" aria-label="Later" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #2E2E48; background: transparent; color: #F4F4F8; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+      </button>
+      <button onClick="{{removeTime}}" style="margin-left: auto; min-height: 44px; border: 0; background: transparent; color: #7A7A94; font-family: Inter, system-ui, sans-serif; font-size: 14px; cursor: pointer">Remove</button>
+    </div>
+  </sc-if>
+
+
+  <span id="slabel" style="margin-top: 26px; font-size: 13px; color: #7A7A94">Starts</span>
+  <div role="radiogroup" aria-labelledby="slabel" style="margin-top: 10px; display: flex; gap: 8px">
+    <button role="radio" aria-checked="{{st.today.on}}" onClick="{{st.today.pick}}" style="min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px; border: 1px solid {{st.today.edge}}; background: {{st.today.bg}}; color: {{st.today.text}}; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">Today</button>
+    <button role="radio" aria-checked="{{st.later.on}}" onClick="{{st.later.pick}}" style="min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px; border: 1px solid {{st.later.edge}}; background: {{st.later.bg}}; color: {{st.later.text}}; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>
+      {{st.laterLabel}}
+    </button>
+  </div>
+
+  <span id="alabel" style="margin-top: 26px; font-size: 13px; color: #7A7A94">Ask about</span>
+  <div role="radiogroup" aria-labelledby="alabel" style="margin-top: 10px; display: flex; gap: 8px">
+    <button role="radio" aria-checked="{{ask.same.on}}" onClick="{{ask.same.pick}}" style="min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px; border: 1px solid {{ask.same.edge}}; background: {{ask.same.bg}}; color: {{ask.same.text}}; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">That day</button>
+    <button role="radio" aria-checked="{{ask.prev.on}}" onClick="{{ask.prev.pick}}" style="min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px; border: 1px solid {{ask.prev.edge}}; background: {{ask.prev.bg}}; color: {{ask.prev.text}}; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">The day before</button>
+  </div>
+  <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: #7A7A94">Tonight we’ll ask: <span style="color: #C9C9DA">“{{askQ}}”</span></p>
+
+  <p style="margin: 18px 0 0; font-size: 14px; color: #A3A3B8">{{nextLine}}</p>
+
+  <a href="Habits.dc.html" style="margin-top: auto; display: block; text-align: center; text-decoration: none; padding: 17px; border-radius: 28px; background: {{did}}; color: #0E0E1A; font-weight: 600; font-size: 16px">Save</a>
+
+  <sc-if value="{{cal.open}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 10; background: rgba(0,0,0,0.55); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-modal="true" aria-labelledby="calTitle" style="background: #15152A; border-radius: 28px 28px 0 0; padding: 10px 22px 34px; display: flex; flex-direction: column">
+        <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #2E2E48"></span>
+        <h2 id="calTitle" style="margin: 18px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">When should it start?</h2>
+        <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between">
+          <button onClick="{{cal.prev}}" aria-label="Previous month" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; color: {{cal.prevColor}}; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+          </button>
+          <span aria-live="polite" style="font-size: 16px; font-weight: 600">{{cal.month}}</span>
+          <button onClick="{{cal.next}}" aria-label="Next month" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; color: #F4F4F8; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
+        </div>
+        <div aria-hidden="true" style="margin-top: 6px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 12px; font-weight: 600; color: #7A7A94">
+          <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+        </div>
+        <div style="margin-top: 6px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+          <sc-for list="{{cal.cells}}" as="c" hint-placeholder-count="35">
+            <button onClick="{{c.pick}}" aria-label="{{c.aria}}" aria-pressed="{{c.on}}" aria-disabled="{{c.off}}" style="height: 44px; border: 0; border-radius: 22px; background: {{c.bg}}; color: {{c.text}}; visibility: {{c.vis}}; font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: {{c.weight}}; padding: 0; cursor: pointer">{{c.label}}</button>
+          </sc-for>
+        </div>
+        <div style="margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <button onClick="{{cal.cancel}}" style="min-height: 52px; border-radius: 26px; border: 1.5px solid #3A3A52; background: transparent; color: #F4F4F8; font-family: Inter, system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Cancel</button>
+          <button onClick="{{cal.done}}" style="min-height: 52px; border-radius: 26px; border: 0; background: {{did}}; color: #0E0E1A; font-family: Inter, system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Start {{cal.pickedShort}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"did":{"editor":"color","default":"#5EE6A8","options":["#5EE6A8","#7CC7FF","#C3F25C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { name: 'Call Mum & Dad', freq: 'weekly', days: { 5: true }, every: 3, time: 19 * 60, start: null, ask: 'same', calOpen: false, calM: 0, pick: null };
+    if (props && (props.showCalendar ?? true)) { this.state.calOpen = true; this.state.calM = 1; this.state.pick = 5; }
+  }
+  renderVals() {
+    const did = this.props.did ?? '#5EE6A8';
+    const s = this.state;
+    const today = new Date(2026, 10, 27);
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const fmt = (d) => {
+      const diff = Math.round((d - today) / 86400000);
+      if (diff === 0) return 'today';
+      if (diff === 1) return 'tomorrow';
+      return DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()];
+    };
+    const startOff = s.start == null ? 0 : s.start;
+    const next = (test) => {
+      const out = [];
+      for (let i = startOff; i < startOff + 400 && out.length < 2; i++) {
+        const d = new Date(2026, 10, 27 + i);
+        if (test(d, i)) out.push(fmt(d));
+      }
+      return out;
+    };
+    const rules = {
+      daily: () => true,
+      weekdays: (d) => d.getDay() >= 1 && d.getDay() <= 5,
+      weekly: (d) => !!s.days[d.getDay()],
+      monthly: (d) => d.getDate() === 27,
+      yearly: (d) => d.getDate() === 27 && d.getMonth() === 10,
+      custom: (d, i) => (i - startOff) % s.every === 0
+    };
+    const n = next(rules[s.freq]);
+    const tm = s.time;
+    const timeLabel = tm == null ? '' : ((Math.floor(tm / 60) + 11) % 12 + 1) + ':' + String(tm % 60).padStart(2, '0') + (tm >= 720 ? ' PM' : ' AM');
+    const nextLine = n.length ? 'Next: ' + n[0] + (tm == null ? '' : ' at ' + timeLabel) + (n[1] ? ', then ' + n[1] : '') : 'Pick a day';
+
+    const chipOf = (on, pick) => ({ on: on ? 'true' : 'false', edge: on ? '#F4F4F8' : '#2E2E48', bg: on ? '#F4F4F8' : 'transparent', text: on ? '#0E0E1A' : '#C9C9DA', pick });
+    const lower = (x) => x ? x.charAt(0).toLowerCase() + x.slice(1) : 'do it';
+    const askQ = 'Did you ' + lower(s.name) + (s.ask === 'prev' ? ' yesterday?' : ' today?');
+
+    const offDate = (o) => new Date(2026, 10, 27 + o);
+    const shortDate = (o) => { const d = offDate(o); return DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()]; };
+    const calBase = new Date(2026, 10 + s.calM, 1);
+    const lead = (calBase.getDay() + 6) % 7;
+    const dim = new Date(calBase.getFullYear(), calBase.getMonth() + 1, 0).getDate();
+    const cells = [];
+    for (let k = 0; k < lead; k++) cells.push({ label: '', vis: 'hidden', bg: 'transparent', text: '#F4F4F8', weight: 400, on: 'false', off: 'true', aria: '', pick: () => {} });
+    for (let dnum = 1; dnum <= dim; dnum++) {
+      const d = new Date(calBase.getFullYear(), calBase.getMonth(), dnum);
+      const o = Math.round((d - today) / 86400000);
+      const past = o < 1;
+      const on = s.pick === o;
+      cells.push({
+        label: String(dnum), vis: 'visible',
+        bg: on ? did : 'transparent',
+        text: on ? '#0E0E1A' : past ? '#3E3E58' : '#F4F4F8',
+        weight: on ? 700 : 500,
+        on: on ? 'true' : 'false', off: past ? 'true' : 'false',
+        aria: FULL[d.getDay()] + ' ' + dnum + ' ' + MON[d.getMonth()] + (past ? ', not available' : ''),
+        pick: past ? () => {} : () => this.setState({ pick: o })
+      });
+    }
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const cal = {
+      open: s.calOpen,
+      month: MONTHS[calBase.getMonth()] + ' ' + calBase.getFullYear(),
+      prevColor: s.calM > 0 ? '#F4F4F8' : '#3E3E58',
+      prev: () => this.setState({ calM: Math.max(0, s.calM - 1) }),
+      next: () => this.setState({ calM: Math.min(11, s.calM + 1) }),
+      cells,
+      pickedShort: s.pick == null ? '' : shortDate(s.pick),
+      cancel: () => this.setState({ calOpen: false }),
+      done: () => this.setState({ calOpen: false, start: s.pick == null ? s.start : s.pick })
+    };
+    const st = {
+      today: chipOf(s.start == null, () => this.setState({ start: null })),
+      later: chipOf(s.start != null, () => this.setState({ calOpen: true, pick: s.start == null ? 1 : s.start, calM: 0 })),
+      laterLabel: s.start == null ? 'Later…' : shortDate(s.start)
+    };
+    const ask = {
+      same: chipOf(s.ask === 'same', () => this.setState({ ask: 'same' })),
+      prev: chipOf(s.ask === 'prev', () => this.setState({ ask: 'prev' }))
+    };
+    const defs = [['daily', 'Daily'], ['weekdays', 'Weekdays'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['yearly', 'Yearly'], ['custom', 'Every few days']];
+    return {
+      did,
+      cal, st, ask, askQ,
+      name: s.name,
+      setName: (e) => this.setState({ name: e.target.value }),
+      timeOn: s.time != null,
+      timeOff: s.time == null,
+      timeLabel,
+      addTime: () => this.setState({ time: 19 * 60 }),
+      removeTime: () => this.setState({ time: null }),
+      earlier: () => this.setState({ time: (s.time + 1440 - 15) % 1440 }),
+      later: () => this.setState({ time: (s.time + 15) % 1440 }),
+      is: { weekly: s.freq === 'weekly', custom: s.freq === 'custom' },
+      nextLine,
+      every: s.every,
+      dec: () => this.setState({ every: Math.max(2, s.every - 1) }),
+      inc: () => this.setState({ every: Math.min(30, s.every + 1) }),
+      freqs: defs.map(([id, label]) => {
+        const on = s.freq === id;
+        return {
+          label,
+          pressed: on ? 'true' : 'false',
+          edge: on ? '#F4F4F8' : '#2E2E48',
+          bg: on ? '#F4F4F8' : 'transparent',
+          text: on ? '#0E0E1A' : '#C9C9DA',
+          pick: () => this.setState({ freq: id })
+        };
+      }),
+      days: [1, 2, 3, 4, 5, 6, 0].map((i) => {
+        const on = !!s.days[i];
+        return {
+          short: FULL[i][0],
+          full: FULL[i],
+          pressed: on ? 'true' : 'false',
+          edge: on ? did : '#2E2E48',
+          bg: on ? did : 'transparent',
+          text: on ? '#0E0E1A' : '#C9C9DA',
+          pick: () => this.setState({ days: { ...s.days, [i]: !s.days[i] } })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

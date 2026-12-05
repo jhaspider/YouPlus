@@ -67,7 +67,7 @@ struct HabitEditor: View {
                     }
                 }
                 .padding(.horizontal, Spacing.screenSide)
-                .padding(.top, 56)
+                .padding(.top, Spacing.screenTop)
                 .padding(.bottom, 40)
             }
         }

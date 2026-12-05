@@ -9,7 +9,7 @@ struct RootView: View {
     @Query(sort: \Habit.sortOrder) private var habits: [Habit]
     @Query(sort: \Answer.day) private var answers: [Answer]
     @Query private var settingsList: [AppSettings]
-    @State private var selectedTab: TabKind = .habits
+    @State private var selectedTab: TabKind = .today
     @State private var showingCheckIn = false
     @State private var showingLateCheckIn = false
     @State private var lateCards: [Habit] = []
@@ -65,6 +65,8 @@ struct RootView: View {
     private func runAutoOpenChecks() {
         guard !autoOpenChecked else { return }
         autoOpenChecked = true
+        // SPEC §3 "App launch": open on Today when a habit exists, otherwise Habits.
+        if habits.isEmpty { selectedTab = .habits }
         if presentLateCheckInIfNeeded() { return }
         presentAutoOpenCheckInIfNeeded()
     }

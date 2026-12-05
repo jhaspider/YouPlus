@@ -15,7 +15,7 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
 </style>
 </helmet>
 <div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #0E0E1A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8; display: flex; flex-direction: column">
-  <main style="flex-grow: 1; display: flex; flex-direction: column; padding: 56px 28px 176px; overflow-y: auto; scrollbar-width: none">
+  <main style="flex-grow: 1; display: flex; flex-direction: column; padding: 46px 24px 176px; overflow-y: auto; scrollbar-width: none">
 
     <div style="display: flex; align-items: center; gap: 4px">
       <a href="Habits.dc.html" aria-label="Back to Habits" style="width: 44px; height: 44px; margin-left: -12px; display: flex; align-items: center; justify-content: center; color: #A3A3B8">
@@ -25,9 +25,9 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
     </div>
 
     <section aria-labelledby="s-checkin" style="margin-top: 32px; display: flex; flex-direction: column">
-      <h2 id="s-checkin" style="margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #7A7A94">Nightly check-in</h2>
+      <h2 id="s-checkin" style="margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #7A7A94">Reminders</h2>
       <div style="min-height: 60px; display: flex; align-items: center; gap: 12px">
-        <span style="flex-grow: 1; font-size: 16px">Check-in time</span>
+        <span style="flex-grow: 1; font-size: 16px">Evening check-in</span>
         <button onClick="{{earlier}}" aria-label="Earlier" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid #2E2E48; background: transparent; color: #F4F4F8; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg>
         </button>
@@ -36,7 +36,27 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
         </button>
       </div>
-      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #7A7A94">One reminder a night, only when something is due.</p>
+      <div style="min-height: 60px; display: flex; align-items: center; gap: 12px; border-top: 1px solid #1C1C2E">
+        <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 16px">Morning heads-up</span>
+          <span style="font-size: 13px; color: #7A7A94">{{mornLine}}</span>
+        </span>
+
+        <button role="switch" aria-checked="{{morn.on}}" aria-label="Morning heads-up" onClick="{{morn.flip}}" style="position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 16px; border: 0; padding: 0; background: {{morn.track}}; cursor: pointer"><span aria-hidden="true" style="position: absolute; top: 3px; left: {{morn.knob}}px; width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; transition: left 0.2s ease"></span></button>
+      </div>
+      <sc-if value="{{morn.isOn}}" hint-placeholder-val="{{ true }}">
+        <div style="min-height: 52px; display: flex; align-items: center; gap: 12px">
+          <span style="flex-grow: 1; font-size: 15px; color: #A3A3B8">Morning time</span>
+          <button onClick="{{mEarlier}}" aria-label="Earlier" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid #2E2E48; background: transparent; color: #F4F4F8; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+        </button>
+          <span aria-live="polite" style="min-width: 76px; text-align: center; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700">{{mClock}} AM</span>
+          <button onClick="{{mLater}}" aria-label="Later" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid #2E2E48; background: transparent; color: #F4F4F8; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+        </button>
+                </div>
+      </sc-if>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #7A7A94">Only on days something is due. Weekly and monthly habits show up on their day only.</p>
     </section>
 
     <section aria-labelledby="s-look" style="margin-top: 36px; display: flex; flex-direction: column">
@@ -47,6 +67,28 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
         </sc-for>
       </div>
       <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: #7A7A94">{{lookHint}}</p>
+    </section>
+
+    <section aria-labelledby="s-roast" style="margin-top: 36px; display: flex; flex-direction: column">
+      <h2 id="s-roast" style="margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #7A7A94">Roast mode</h2>
+      <div role="radiogroup" aria-labelledby="s-roast" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 22px; background: #1C1C2E">
+        <sc-for list="{{heat}}" as="l" hint-placeholder-count="4">
+          <button role="radio" aria-checked="{{l.pressed}}" onClick="{{l.pick}}" style="min-height: 40px; border: 0; border-radius: 18px; background: {{l.bg}}; color: {{l.text}}; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">{{l.label}}</button>
+        </sc-for>
+      </div>
+      <p style="margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: #C9C9DA">{{heatSample}}</p>
+      <div style="margin-top: 12px; min-height: 56px; display: flex; align-items: center; gap: 12px; border-top: 1px solid #1C1C2E">
+        <span style="flex-grow: 1; font-size: 16px">GIFs with roasts</span>
+        <button role="switch" aria-checked="{{gifs.on}}" aria-label="GIFs with roasts" onClick="{{gifs.flip}}" style="position: relative; width: 52px; height: 32px; flex-shrink: 0; border-radius: 16px; border: 0; padding: 0; background: {{gifs.track}}; cursor: pointer"><span aria-hidden="true" style="position: absolute; top: 3px; left: {{gifs.knob}}px; width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; transition: left 0.2s ease"></span></button>
+      </div>
+      <button style="min-height: 60px; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; border-top: 1px solid #1C1C2E; background: transparent; color: #F4F4F8; font-family: Inter, system-ui, sans-serif; text-align: left; cursor: pointer">
+        <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 16px">Roast writer</span>
+          <span style="font-size: 13px; color: {{did}}">Claude · connected</span>
+        </span>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A4A66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
+      <p style="margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: #7A7A94">Roasts your habits, never you. Habit names and answers are sent to the AI to write them; nothing else leaves your phone. No connection? You get built-in roasts.</p>
     </section>
 
     <section aria-labelledby="s-data" style="margin-top: 36px; display: flex; flex-direction: column">
@@ -90,14 +132,14 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { m: 21 * 60 + 30, look: 'system', exported: false };
+    this.state = { m: 21 * 60 + 30, look: 'system', exported: false, mornOn: true, mm: 8 * 60, heat: 'spicy', gifs: true };
   }
   renderVals() {
     const did = this.props.did ?? '#5EE6A8';
     const s = this.state;
     const h = Math.floor(s.m / 60) - 12;
     const hints = {
-      system: 'Follows your iPhone’s Light or Dark setting.',
+      system: 'Default. Follows your iPhone’s Light or Dark setting.',
       light: 'Always light.',
       dark: 'Always dark.',
       auto: 'Light by day, dark from your check-in time.'
@@ -118,6 +160,30 @@ class Component extends DCLogic {
           pick: () => this.setState({ look: id })
         };
       }),
+      ...(() => {
+        const swOf = (on, flip) => ({ on: on ? 'true' : 'false', isOn: on, flip, track: on ? did : '#3A3A52', knob: on ? 23 : 3 });
+        const mh = Math.floor(s.mm / 60);
+        const samples = {
+          off: 'Plain mode. Just your numbers, no commentary.',
+          mild: '“Water: 2 of 7. Your plants are drinking more than you.”',
+          spicy: '“Water: 2 of 7. Your kidneys just left you on read.”',
+          savage: '“Water: 2 of 7. Bestie, you are 60% iced coffee and 40% excuses.”'
+        };
+        return {
+          morn: swOf(s.mornOn, () => this.setState({ mornOn: !s.mornOn })),
+          gifs: swOf(s.gifs, () => this.setState({ gifs: !s.gifs })),
+          mClock: mh + ':' + String(s.mm % 60).padStart(2, '0'),
+          mornLine: s.mornOn ? 'Today’s list, with a little attitude' : 'Off',
+          mEarlier: () => this.setState({ mm: Math.max(5 * 60, s.mm - 30) }),
+          mLater: () => this.setState({ mm: Math.min(11 * 60, s.mm + 30) }),
+          heatSample: samples[s.heat],
+          heat: [['off', 'Off'], ['mild', 'Mild'], ['spicy', 'Spicy'], ['savage', 'Savage']].map(([id, label]) => {
+            const on = s.heat === id;
+            return { label, pressed: on ? 'true' : 'false', bg: on ? '#F4F4F8' : 'transparent', text: on ? '#0E0E1A' : '#A3A3B8', pick: () => this.setState({ heat: id }) };
+          })
+        };
+      })(),
+      did,
       exportLine: s.exported ? 'Saved just now' : 'Last exported 8 days ago',
       exportColor: s.exported ? did : '#FFB347',
       exportNow: () => this.setState({ exported: true })

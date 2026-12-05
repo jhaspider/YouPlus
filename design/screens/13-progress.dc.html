@@ -15,46 +15,65 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
 </style>
 </helmet>
 <div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #0E0E1A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8; display: flex; flex-direction: column">
-  <main style="flex-grow: 1; display: flex; flex-direction: column; padding: 64px 28px 176px; overflow-y: auto; scrollbar-width: none">
-
-    <div style="display: flex; align-items: center; justify-content: space-between">
+  <main style="flex-grow: 1; display: flex; flex-direction: column; padding: 50px 24px 176px; overflow-y: auto; scrollbar-width: none">
+    <div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px">
       <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700">Progress</h1>
-      <div role="radiogroup" aria-label="Range" style="display: flex; gap: 4px">
-        <sc-for list="{{ranges}}" as="r" hint-placeholder-count="3">
-          <button role="radio" aria-checked="{{r.pressed}}" onClick="{{r.pick}}" style="min-width: 44px; min-height: 36px; border: 0; border-radius: 18px; background: {{r.bg}}; color: {{r.text}}; font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer">{{r.label}}</button>
-        </sc-for>
-      </div>
+      <button onClick="{{cycle}}" aria-label="Period: {{periodLabel}}. Tap for {{nextLabel}}." style="min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 16px; border-radius: 20px; border: 0; background: #1C1C2E; color: #F4F4F8; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">
+        {{periodLabel}}
+        <span aria-hidden="true" style="display: flex; gap: 3px">
+          <sc-for list="{{dots}}" as="d" hint-placeholder-count="3">
+            <span style="width: 5px; height: 5px; border-radius: 3px; background: {{d.c}}"></span>
+          </sc-for>
+        </span>
+      </button>
     </div>
 
-    <div style="margin-top: 28px; display: flex; align-items: baseline; gap: 12px">
-      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700; line-height: 1">62%</span>
-      <span style="font-size: 14px; font-weight: 600; color: {{did}}">↑ 9</span>
+    <div style="margin-top: 22px; display: flex; align-items: baseline; gap: 10px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 52px; font-weight: 700; line-height: 1">{{pct}}%</span>
+      <span style="font-size: 14px; font-weight: 600; color: {{did}}">{{change}}</span>
     </div>
-    <span style="margin-top: 6px; font-size: 14px; color: #A3A3B8">of habits done, last 30 days</span>
+    <span style="margin-top: 6px; font-size: 14px; color: #A3A3B8">{{sub}}</span>
 
-    <svg role="img" aria-label="Consistency rose from 37% to 62% over 30 days" width="334" height="130" viewBox="0 0 342 130" preserveAspectRatio="none" style="margin-top: 20px; width: 100%; height: 104px">
-      <path d="M0,85 L24,80.5 L49,88 L73,77.5 L98,70 L122,73 L147,67 L171,74.5 L195,62.5 L220,58 L244,64 L269,55 L293,50.5 L317,56.5 L342,47 L342,130 L0,130 Z" fill="{{did}}" fill-opacity="0.08"></path>
-      <polyline points="0,85 24,80.5 49,88 73,77.5 98,70 122,73 147,67 171,74.5 195,62.5 220,58 244,64 269,55 293,50.5 317,56.5 342,47" fill="none" stroke="{{did}}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
-      <circle cx="338" cy="47" r="4" fill="{{did}}"></circle>
-    </svg>
-
-    <div style="margin-top: 28px; display: flex; justify-content: space-between; align-items: baseline">
-      <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #A3A3B8">By habit</h2>
-      <span style="font-size: 12px; color: #7A7A94">last 14 days</span>
+    <p aria-live="polite" style="margin: 24px 0 0; min-height: 20px; display: flex; align-items: baseline; gap: 8px; font-size: 14px">
+      <strong style="font-weight: 600">{{sel.label}}</strong>
+      <span style="color: #A3A3B8">{{sel.detail}}</span>
+    </p>
+    <div role="group" aria-label="Daily consistency. Tap a bar to see its date." style="margin-top: 10px; height: 132px; display: flex; align-items: flex-end; gap: {{gap}}px">
+      <sc-for list="{{bars}}" as="b" hint-placeholder-count="7">
+        <button onClick="{{b.pick}}" aria-label="{{b.aria}}" aria-pressed="{{b.on}}" style="flex: 1 1 0; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; display: flex; align-items: flex-end; cursor: pointer">
+          <span style="width: 100%; height: {{b.h}}%; min-height: 4px; border-radius: {{radius}}px; background: {{did}}; opacity: {{b.o}}"></span>
+        </button>
+      </sc-for>
     </div>
-    <ul style="list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px">
+    <div aria-hidden="true" style="margin-top: 8px; display: flex; justify-content: space-between; font-size: 11px; color: #7A7A94">
+      <sc-for list="{{ticks}}" as="k" hint-placeholder-count="3">
+        <span>{{k.t}}</span>
+      </sc-for>
+    </div>
+
+    <section aria-labelledby="headed" style="margin-top: 28px; padding: 18px 18px 16px; border-radius: 22px; background: #15152A; display: flex; flex-direction: column; gap: 10px">
+      <h2 id="headed" style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #7A7A94">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"></path><path d="M14 7h6v6"></path></svg>
+        Where you’re headed
+      </h2>
+      <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; line-height: 1.25">{{projection}}</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #C9C9DA">{{roast}}</p>
+    </section>
+
+    <h2 style="margin: 30px 0 0; font-size: 13px; font-weight: 600; color: #A3A3B8">By habit</h2>
+    <ul style="list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column">
       <sc-for list="{{habits}}" as="h" hint-placeholder-count="5">
-        <li style="display: flex; flex-direction: column; gap: 6px">
-          <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 15px">
-            <span>{{h.name}}</span>
-            <span style="color: #A3A3B8">{{h.pct}}%</span>
+        <li style="padding: 12px 0; border-bottom: 1px solid #1C1C2E; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+            <span style="font-size: 15px">{{h.name}}</span>
+            <span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; color: {{h.statusColor}}">{{h.pct}}%</span>
           </div>
           <div aria-hidden="true" style="display: flex; gap: 3px">
             <sc-for list="{{h.days}}" as="d" hint-placeholder-count="14">
-              <span style="flex: 1 1 0; height: 8px; border-radius: 2px; background: {{d.c}}"></span>
+              <span style="flex: 1 1 0; height: 6px; border-radius: 3px; background: {{d.c}}"></span>
             </sc-for>
           </div>
-          <span style="font-size: 12px; color: #7A7A94">{{h.benefit}} · <span style="color: {{h.statusColor}}">{{h.status}}</span></span>
+          <span style="font-size: 12px; color: #7A7A94">{{h.status}}</span>
         </li>
       </sc-for>
     </ul>
@@ -77,35 +96,63 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { range: '30D' };
+    this.state = { p: 0, sel: null };
   }
   renderVals() {
     const did = this.props.did ?? '#5EE6A8';
+    const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const FULLM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const monthDone = [2, 3, 3, 4, 3, 2, 4, 5, 3, 4, 4, 2, 3, 4, 3, 4, 5, 4, 3, 2, 4, 3, 4, 5, 3, 4, 4];
+    const day = (n) => new Date(2026, 10, n);
+    const periods = [
+      { label: 'This week', sub: 'of habits done this week', change: '↑ 6 vs last week', ticks: ['Sat', 'Wed', 'Today'],
+        bars: monthDone.slice(20).map((n, k) => { const d = day(21 + k); return { v: n / 5, label: DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[10], detail: Math.round(n * 20) + '% · ' + n + ' of 5 done' }; }) },
+      { label: 'This month', sub: 'of habits done in November', change: '↑ 9 vs October', ticks: ['1 Nov', '14 Nov', 'Today'],
+        bars: monthDone.map((n, k) => { const d = day(1 + k); return { v: n / 5, label: DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[10], detail: Math.round(n * 20) + '% · ' + n + ' of 5 done' }; }) },
+      { label: 'This year', sub: 'of habits done since January', change: '↑ 21 since January', ticks: ['Jan', 'Jun', 'Nov'],
+        bars: [41, 44, 39, 48, 52, 47, 55, 58, 54, 61, 69].map((v, k) => ({ v: v / 100, label: FULLM[k], detail: v + '% of habits done' })) }
+    ];
+    const P = periods[this.state.p];
+    const n = P.bars.length;
+    const selIdx = this.state.sel == null ? n - 1 : Math.min(this.state.sel, n - 1);
+    const avg = Math.round(P.bars.reduce((t, b) => t + b.v, 0) / n * 100);
+    const next = (this.state.p + 1) % periods.length;
     return {
       did,
-      ranges: ['7D', '30D', '90D'].map((label) => {
-        const on = this.state.range === label;
-        return {
-          label,
-          pressed: on ? 'true' : 'false',
-          bg: on ? '#1C1C2E' : 'transparent',
-          text: on ? '#F4F4F8' : '#7A7A94',
-          pick: () => this.setState({ range: label })
-        };
-      }),
+      periodLabel: P.label,
+      nextLabel: periods[next].label.toLowerCase(),
+      cycle: () => this.setState({ p: next, sel: null }),
+      dots: periods.map((x, k) => ({ c: k === this.state.p ? '#F4F4F8' : '#4A4A66' })),
+      pct: avg,
+      change: P.change,
+      sub: P.sub,
+      sel: { label: P.bars[selIdx].label + (selIdx === n - 1 && this.state.p < 2 ? ' · today' : ''), detail: P.bars[selIdx].detail },
+      gap: n > 20 ? 3 : 8,
+      radius: n > 20 ? 3 : 8,
+      bars: P.bars.map((b, k) => ({
+        h: Math.max(4, Math.round(b.v * 100)),
+        o: k === selIdx ? 1 : 0.38,
+        on: k === selIdx ? 'true' : 'false',
+        aria: b.label + ', ' + b.detail,
+        pick: () => this.setState({ sel: k })
+      })),
+      ticks: P.ticks.map((x) => ({ t: x })),
+      projection: 'At this pace, by 31 Jan you’re a walker who sleeps on time. Water and screens? Still a rumour.',
+      roast: 'Phone down at 10 is at 36%. Your screen time is basically on salary at this point.',
       habits: [
-        ['Walk', '#2E8C86', 'DDMDDDMDDMDDDD', 'More energy'],
-        ['Drink water', '#3A86D9', 'DMDDMMDMDDMDMM', 'Steadier focus'],
-        ['Sleep by 11', '#6563D9', 'MDMMDDMDMDDMDD', 'Sharper mornings'],
-        ['Read 20 minutes', '#D9853A', 'MMDMDMDDMDDDMD', 'Calmer evenings'],
-        ['Phone down at 10', '#C75A8E', 'MMMDMMDMMDMDMM', 'Falling asleep sooner']
-      ].map(([name, color, days, benefit]) => {
+        ['Walk', '#2E8C86', 'DDMDDDMDDMDDDD'],
+        ['Sleep by 11:30', '#6563D9', 'MDMMDDMDMDDMDD'],
+        ['Read 20 minutes', '#D9853A', 'MMDMDMDDMDDDMD'],
+        ['Drink water', '#3A86D9', 'DMDDMMDMDDMDMM'],
+        ['Phone down at 10', '#C75A8E', 'MMMDMMDMMDMDMM']
+      ].map(([name, color, days]) => {
         const hits = days.split('').filter((c) => c === 'D').length;
         const pct = Math.round((hits / days.length) * 100);
-        const status = pct >= 70 ? 'likely feeling it' : pct >= 45 ? 'starting to show' : 'needs a few more nights';
         return {
-          name, pct, benefit, status,
-          statusColor: pct >= 70 ? did : pct >= 45 ? '#C9C9DA' : '#FFB347',
+          name, pct,
+          status: pct >= 70 ? 'Likely feeling it' : pct >= 45 ? 'Starting to show' : 'Needs a few more nights',
+          statusColor: pct >= 70 ? did : pct >= 45 ? '#F4F4F8' : '#FFB347',
           days: days.split('').map((c) => ({ c: c === 'D' ? color : '#1C1C2E' }))
         };
       })

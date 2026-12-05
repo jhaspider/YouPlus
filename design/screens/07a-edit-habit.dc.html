@@ -15,16 +15,16 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
 input::placeholder{color:#5A5A76}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E1A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8; display: flex; flex-direction: column; padding: 56px 28px 40px">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E1A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8; display: flex; flex-direction: column; padding: 46px 24px 34px">
 
   <a href="Habits.dc.html" aria-label="Close" style="width: 44px; height: 44px; margin-left: -12px; display: flex; align-items: center; justify-content: center; color: #A3A3B8">
     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
   </a>
 
-  <label for="hname" style="margin-top: 28px; font-size: 13px; color: #7A7A94">Habit</label>
+  <label for="hname" style="margin-top: 16px; font-size: 13px; color: #7A7A94">Habit</label>
   <input id="hname" type="text" value="{{name}}" onChange="{{setName}}" placeholder="What do you want to do?" style="margin-top: 6px; height: 52px; padding: 0; border: 0; border-bottom: 1.5px solid #2E2E48; background: transparent; color: #F4F4F8; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; outline: none">
 
-  <span id="flabel" style="margin-top: 44px; font-size: 13px; color: #7A7A94">How often</span>
+  <span id="flabel" style="margin-top: 30px; font-size: 13px; color: #7A7A94">How often</span>
   <div role="radiogroup" aria-labelledby="flabel" style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px">
     <sc-for list="{{freqs}}" as="f" hint-placeholder-count="6">
       <button role="radio" aria-checked="{{f.pressed}}" onClick="{{f.pick}}" style="min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid {{f.edge}}; background: {{f.bg}}; color: {{f.text}}; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">{{f.label}}</button>
@@ -32,7 +32,7 @@ input::placeholder{color:#5A5A76}
   </div>
 
   <sc-if value="{{is.weekly}}" hint-placeholder-val="{{ true }}">
-    <div style="margin-top: 28px; display: flex; justify-content: space-between">
+    <div style="margin-top: 16px; display: flex; justify-content: space-between">
       <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
         <button onClick="{{d.pick}}" aria-label="{{d.full}}" aria-pressed="{{d.pressed}}" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid {{d.edge}}; background: {{d.bg}}; color: {{d.text}}; font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 600; padding: 0; cursor: pointer">{{d.short}}</button>
       </sc-for>
@@ -51,7 +51,7 @@ input::placeholder{color:#5A5A76}
     </div>
   </sc-if>
 
-  <span style="margin-top: 40px; font-size: 13px; color: #7A7A94">Time <span style="color: #5A5A76">· optional</span></span>
+  <span style="margin-top: 26px; font-size: 13px; color: #7A7A94">Time <span style="color: #5A5A76">· optional</span></span>
   <sc-if value="{{timeOff}}" hint-placeholder-val="{{ false }}">
     <button onClick="{{addTime}}" style="margin-top: 12px; align-self: flex-start; min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px; border: 1px dashed #3A3A52; background: transparent; color: #C9C9DA; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
@@ -71,7 +71,15 @@ input::placeholder{color:#5A5A76}
     </div>
   </sc-if>
 
-  <p style="margin: 28px 0 0; font-size: 14px; color: #A3A3B8">{{nextLine}}</p>
+
+  <span id="alabel" style="margin-top: 26px; font-size: 13px; color: #7A7A94">Ask about</span>
+  <div role="radiogroup" aria-labelledby="alabel" style="margin-top: 10px; display: flex; gap: 8px">
+    <button role="radio" aria-checked="{{ask.same.on}}" onClick="{{ask.same.pick}}" style="min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px; border: 1px solid {{ask.same.edge}}; background: {{ask.same.bg}}; color: {{ask.same.text}}; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">That day</button>
+    <button role="radio" aria-checked="{{ask.prev.on}}" onClick="{{ask.prev.pick}}" style="min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px; border: 1px solid {{ask.prev.edge}}; background: {{ask.prev.bg}}; color: {{ask.prev.text}}; font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer">The day before</button>
+  </div>
+  <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: #7A7A94">Tonight we’ll ask: <span style="color: #C9C9DA">“{{askQ}}”</span></p>
+
+  <p style="margin: 18px 0 0; font-size: 14px; color: #A3A3B8">{{nextLine}}</p>
   <p style="margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: #7A7A94">Changes start tomorrow. Past nights stay as they were.</p>
 
   <a href="Habits.dc.html" style="margin-top: auto; display: block; text-align: center; text-decoration: none; padding: 17px; border-radius: 28px; background: {{did}}; color: #0E0E1A; font-weight: 600; font-size: 16px">Save changes</a>
@@ -82,7 +90,7 @@ input::placeholder{color:#5A5A76}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { name: 'Read 20 minutes', freq: 'weekdays', days: { 5: true }, every: 3, time: 21 * 60 };
+    this.state = { name: 'Sleep by 11:30', freq: 'daily', days: { 5: true }, every: 3, time: null, ask: 'prev' };
   }
   renderVals() {
     const did = this.props.did ?? '#5EE6A8';
@@ -117,9 +125,18 @@ class Component extends DCLogic {
     const tm = s.time;
     const timeLabel = tm == null ? '' : ((Math.floor(tm / 60) + 11) % 12 + 1) + ':' + String(tm % 60).padStart(2, '0') + (tm >= 720 ? ' PM' : ' AM');
     const nextLine = n.length ? 'Next: ' + n[0] + (tm == null ? '' : ' at ' + timeLabel) + (n[1] ? ', then ' + n[1] : '') : 'Pick a day';
+
+    const chipOf = (on, pick) => ({ on: on ? 'true' : 'false', edge: on ? '#F4F4F8' : '#2E2E48', bg: on ? '#F4F4F8' : 'transparent', text: on ? '#0E0E1A' : '#C9C9DA', pick });
+    const lower = (x) => x ? x.charAt(0).toLowerCase() + x.slice(1) : 'do it';
+    const askQ = 'Did you ' + lower(s.name) + (s.ask === 'prev' ? ' yesterday?' : ' today?');
+    const ask = {
+      same: chipOf(s.ask === 'same', () => this.setState({ ask: 'same' })),
+      prev: chipOf(s.ask === 'prev', () => this.setState({ ask: 'prev' }))
+    };
     const defs = [['daily', 'Daily'], ['weekdays', 'Weekdays'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['yearly', 'Yearly'], ['custom', 'Every few days']];
     return {
       did,
+      ask, askQ,
       missed: this.props.missed ?? '#FF8A5C',
       name: s.name,
       setName: (e) => this.setState({ name: e.target.value }),

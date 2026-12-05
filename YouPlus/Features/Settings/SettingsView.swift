@@ -26,7 +26,7 @@ struct SettingsView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     header
-                        .padding(.top, 56)
+                        .padding(.top, Spacing.screenTop)
                         .padding(.horizontal, Spacing.screenSide)
                     checkInSection(settings: settings)
                         .padding(.top, 32)

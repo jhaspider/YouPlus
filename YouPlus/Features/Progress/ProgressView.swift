@@ -43,7 +43,7 @@ struct ProgressTabView: View {
                     }
                 }
                 .padding(.horizontal, Spacing.screenSide)
-                .padding(.top, 64)
+                .padding(.top, Spacing.screenTop)
                 // Clear the floating pill + tab bar so the last habit row
                 // isn't hidden behind the accessory.
                 .padding(.bottom, 140)

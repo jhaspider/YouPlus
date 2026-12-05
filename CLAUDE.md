@@ -1,8 +1,9 @@
 # CLAUDE.md — You+
 
-You+ is an iPhone habit app: reminders by day, a 30-second Did/Missed check-in at night, and a trail and line that show where your habits are heading. This is the **personal version**: one user, one iPhone, no account, no server.
+You+ is an iPhone habit app: reminders by day, a 30-second Did/Missed check-in at night, and a trail and line that show where your habits are heading. This is the **personal version**: one user, one iPhone, no account, no server of our own. It has a playful Roast mode written by an AI (SPEC.md section 8).
 
 Read `docs/SPEC.md` before any work. It is the source of truth for behaviour. The screens in `design/screens/` are the source of truth for look and layout.
+
 
  Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
@@ -68,19 +69,23 @@ Read `docs/SPEC.md` before any work. It is the source of truth for behaviour. Th
 
  **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
+
 ## Stack
 - Swift and SwiftUI, iOS 26 or later, iPhone only (needed for the floating tab bar and its bottom accessory)
 - SwiftData for storage on the phone
-- UserNotifications for the nightly reminder (local only)
+- UserNotifications for the morning and evening notifications (local only)
 - No third-party packages unless I approve one first
-- No networking, sign-in, analytics or tracking
+- Networking **only** for Roast mode: the Claude API (`claude-haiku-5-5`) and the GIF service, both over HTTPS with `URLSession`. Nothing else talks to the internet. No sign-in, analytics or tracking.
+- API keys live in the Keychain, typed in by me in Settings. **Never put a key in code, Info.plist, a test or a commit.**
+- Every network call has a 4-second timeout and a built-in fallback, so the app works fully offline.
 
 ## Project layout
 ```
 YouPlus/
   App/            YouPlusApp.swift, root navigation, tab bar
   Model/          Habit, Schedule, Answer, Settings (SwiftData models)
-  Logic/          ScheduleRules, ProgressMath, EditWindow, Export
+  Logic/          ScheduleRules, ProgressMath, Projection, EditWindow, Export, Notifications
+  Roast/          RoastClient (Claude API), RoastPrompt, RoastLines (built-in fallbacks), GifClient, KeychainStore
   Features/
     Today/        TodayView, TrailScene, CheckInPill
     Habits/       HabitsView, HabitEditor (add + edit), DeleteSheet
@@ -89,7 +94,7 @@ YouPlus/
     Settings/     SettingsView
   DesignSystem/   Colors (asset names), Fonts, Spacing, reusable buttons and chips
   Resources/      Assets.xcassets, fonts
-YouPlusTests/     Unit tests (ScheduleRules, ProgressMath, EditWindow, Export)
+YouPlusTests/     Unit tests (ScheduleRules, ProgressMath, Projection, EditWindow, Export, RoastLines)
 design/           Screens, tokens and brand assets (reference only, not bundled)
 docs/             SPEC.md, BUILD-PLAN.md
 ```

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notifications: morning and evening</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#A3A3B8}a:hover{color:#F4F4F8}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #12122A; font-family: Inter, system-ui, sans-serif; color: #F4F4F8; display: flex; flex-direction: column; align-items: center; padding: 70px 12px 40px">
+  <svg aria-hidden="true" width="390" height="420" viewBox="0 0 390 420" style="position: absolute; left: 0; bottom: 0">
+    <circle cx="280" cy="150" r="46" fill="#FFC46B" opacity="0.85"></circle>
+    <path d="M0,260 L80,200 L140,236 L220,120 L290,210 L340,176 L390,200 L390,420 L0,420 Z" fill="#2B2C66"></path>
+    <path d="M0,330 L95,276 L175,310 L260,262 L330,296 L390,280 L390,420 L0,420 Z" fill="#1E1F4C"></path>
+  </svg>
+
+  <span style="position: relative; font-size: 18px; font-weight: 600; color: rgba(244,244,248,0.85)">{{date}}</span>
+  <span style="position: relative; font-family: 'Space Grotesk', sans-serif; font-size: 96px; font-weight: 700; line-height: 1; letter-spacing: -0.02em">{{time}}</span>
+
+  <ul style="position: relative; list-style: none; margin: 40px 0 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{notes}}" as="n" hint-placeholder-count="2">
+      <li style="padding: 14px 16px; border-radius: 24px; background: rgba(36,36,64,0.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: flex; gap: 12px; align-items: flex-start">
+        <img src="/_blob/7137b39b236cd552da07b09efb6b1ffd" alt="" style="width: 38px; height: 38px; border-radius: 9px; display: block; flex-shrink: 0">
+        <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <div style="display: flex; justify-content: space-between; gap: 8px">
+            <strong style="font-size: 15px; font-weight: 600">{{n.title}}</strong>
+            <span style="font-size: 13px; color: rgba(244,244,248,0.6); white-space: nowrap">{{n.when}}</span>
+          </div>
+          <span style="font-size: 15px; line-height: 1.35; color: rgba(244,244,248,0.92)">{{n.body}}</span>
+        </div>
+      </li>
+    </sc-for>
+  </ul>
+
+  <p style="position: relative; margin: auto 0 0; padding: 10px 16px; border-radius: 16px; background: rgba(14,14,26,0.7); font-size: 12px; line-height: 1.4; color: #A3A3B8; text-align: center">Morning: today’s list with a roast of yesterday. Evening: the check-in nudge. Both only when something is due.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"heat":{"editor":"select","default":"spicy","options":["mild","spicy","savage"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const heat = this.props.heat ?? 'spicy';
+    const morning = {
+      mild: 'Morning! 4 on today: Walk, Water, Read, Phone down at 10. Water’s first, it missed you yesterday.',
+      spicy: 'Morning. 4 on today: Walk, Water, Read, Phone down at 10. Yesterday you skipped water, so… maybe sip something?',
+      savage: '4 on today: Walk, Water, Read, Phone down at 10. Yesterday’s water count was zero. Cacti are judging you.'
+    };
+    const evening = {
+      mild: 'Check-in’s open. 5 quick questions, then you’re done.',
+      spicy: 'Check-in’s open. 5 questions. Be honest, we can tell.',
+      savage: 'Check-in time. Let’s see how badly it went.'
+    };
+    return {
+      date: 'Saturday 28 November',
+      time: '8:00',
+      notes: [
+        { title: 'You+', when: 'now', body: morning[heat] },
+        { title: 'You+', when: 'Yesterday, 9:30 PM', body: evening[heat] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

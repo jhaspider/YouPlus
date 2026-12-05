@@ -2,7 +2,10 @@ import CoreGraphics
 
 enum Spacing {
     static let screenSide: CGFloat = 28
-    static let screenTop: CGFloat = 56
+    /// Content sits 8 pt below the top safe area (SPEC §4 "Spacing").
+    /// Don't add the design's 50-pt top padding — the safe area already
+    /// provides that; adding it again doubles the gap.
+    static let screenTop: CGFloat = 8
 
     static let rowHeightMin: CGFloat = 52
     static let rowHeightMax: CGFloat = 56

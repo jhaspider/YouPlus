@@ -18,12 +18,12 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
 
   <div style="position: relative; flex: 1 1 0; min-height: 0">
     <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}">
-      <div aria-hidden="true" style="position: absolute; inset: 0; box-sizing: border-box; padding: 62px 28px 32px; border-radius: 44px; background: {{nextBg}}; color: #F4F4F8; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; transform: scale({{nextS}}); opacity: {{nextO}}; transition: {{trans}}">
+      <div aria-hidden="true" style="position: absolute; inset: 0; box-sizing: border-box; padding: 54px 26px 30px; border-radius: 44px; background: {{nextBg}}; color: #F4F4F8; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; transform: scale({{nextS}}); opacity: {{nextO}}; transition: {{trans}}">
         <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 42px; font-weight: 700; line-height: 1.02; letter-spacing: -0.01em">{{nextCard.name}}</h2>
         <p style="margin: 0 0 66px; font-size: 19px; line-height: 1.35; color: rgba(255,255,255,0.88)">{{nextCard.q}}</p>
       </div>
     </sc-if>
-    <article onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" style="position: absolute; inset: 0; box-sizing: border-box; padding: 62px 28px 32px; border-radius: 44px; overflow: hidden; box-shadow: {{shadow}}; background: {{card.bg}}; color: #F4F4F8; display: flex; flex-direction: column; touch-action: pan-y; cursor: grab; user-select: none; transform: translateX({{dx}}px) rotate({{rot}}deg); transform-origin: 50% 100%; transition: {{trans}}, box-shadow 0.2s ease">
+    <article onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" style="position: absolute; inset: 0; box-sizing: border-box; padding: 54px 26px 30px; border-radius: 44px; overflow: hidden; box-shadow: {{shadow}}; background: {{card.bg}}; color: #F4F4F8; display: flex; flex-direction: column; touch-action: pan-y; cursor: grab; user-select: none; transform: translateX({{dx}}px) rotate({{rot}}deg); transform-origin: 50% 100%; transition: {{trans}}, box-shadow 0.2s ease">
       <span aria-hidden="true" style="position: absolute; top: 120px; left: 28px; padding: 6px 14px; border-radius: 10px; border: 2.5px solid {{did}}; color: {{did}}; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; transform: rotate(-10deg); opacity: {{didO}}">DID</span>
       <span aria-hidden="true" style="position: absolute; top: 120px; right: 28px; padding: 6px 14px; border-radius: 10px; border: 2.5px solid {{missed}}; color: {{missed}}; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; transform: rotate(10deg); opacity: {{missO}}">MISSED</span>
       <div style="display: flex; align-items: center; justify-content: space-between; margin: -14px -14px 0">
@@ -44,6 +44,12 @@ a{color:#A3A3B8}a:hover{color:#F4F4F8}
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F4F4F8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{card.icon}}"></path></svg>
       </span>
       <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+        <sc-if value="{{card.prev}}" hint-placeholder-val="{{ false }}">
+          <span style="align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 14px; background: rgba(255,255,255,0.16); font-size: 13px; font-weight: 600; color: #F4F4F8">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+            {{card.about}}
+          </span>
+        </sc-if>
         <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 42px; font-weight: 700; line-height: 1.02; letter-spacing: -0.01em">{{card.name}}</h1>
         <p style="margin: 0; font-size: 19px; line-height: 1.35; color: rgba(255,255,255,0.88)">{{card.q}}</p>
         <p style="margin: 6px 0 0; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.16); font-size: 13px; color: rgba(255,255,255,0.7)">{{card.why}}</p>
@@ -86,7 +92,7 @@ class Component extends DCLogic {
     const did = this.props.did ?? '#5EE6A8';
     const cards = [
       { name: 'Walk', q: 'Did you get out and move?', why: 'Lifts your mood and energy', bg: '#1F5A73', icon: 'M12 3.5a1.5 1.5 0 1 0 0 .01M9 21l2-5 3 2v3M8 12l3-4 3 2 2 3' },
-      { name: 'Sleep by 11', q: 'In bed before 11 last night?', why: 'Sharper mornings, calmer days', bg: '#3C3A94', icon: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' },
+      { name: 'Sleep by 11:30', q: 'Did you sleep by 11:30 last night?', about: 'About last night · Thu 26 Nov', prev: true, why: 'Sharper mornings, calmer days', bg: '#3C3A94', icon: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' },
       { name: 'Drink water', q: 'Around 8 glasses?', why: 'Fewer headaches, steadier focus', bg: '#22507E', icon: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z' },
       { name: 'Read 20 minutes', q: 'A book, not a feed?', why: 'A quieter mind before bed', bg: '#6A3E22', icon: 'M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z' },
       { name: 'Phone down at 10', q: 'Screens off by 10?', why: 'Fall asleep sooner', bg: '#6A2E52', icon: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2' }

@@ -33,13 +33,13 @@ struct HabitsView: View {
                 EmptyHabitsState { showAdd = true }
                 Spacer()
             }
-            .padding(.top, 64)
+            .padding(.top, Spacing.screenTop)
             .padding(.horizontal, Spacing.screenSide)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 header
                     .padding(.horizontal, Spacing.screenSide)
-                    .padding(.top, 64)
+                    .padding(.top, Spacing.screenTop)
                     .padding(.bottom, 32)
                 ScrollView {
                     VStack(spacing: 0) {

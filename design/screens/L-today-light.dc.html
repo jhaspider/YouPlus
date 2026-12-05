@@ -20,7 +20,7 @@ a{color:#5E5E72}a:hover{color:#14142A}
 </style>
 </helmet>
 <div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #F7F6F2; font-family: Inter, system-ui, sans-serif; color: #14142A; display: flex; flex-direction: column">
-  <main style="flex-grow: 1; display: flex; flex-direction: column; padding: 64px 28px 0; overflow: hidden">
+  <main style="flex-grow: 1; display: flex; flex-direction: column; padding: 50px 24px 0; overflow: hidden">
 
     <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px">
       <div style="display: flex; flex-direction: column; gap: 6px">
@@ -44,14 +44,14 @@ a{color:#5E5E72}a:hover{color:#14142A}
       </div>
     </header>
 
-    <div tabindex="0" aria-label="Today" onScroll="{{onScroll}}" style="margin-top: 20px; flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: none">
+    <div tabindex="0" aria-label="Today" onScroll="{{onScroll}}" style="margin-top: 12px; flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: none">
       <section aria-label="Day 12" style="position: relative; z-index: 2; height: {{heroH}}px; margin-bottom: {{heroGap}}px">
         <div style="position: absolute; inset: 0; border-radius: 26px; overflow: hidden; background: #D7E6F7">
           <svg role="img" aria-label="Day 12: two-thirds of the way up the trail, with the sun up behind the mountain." width="334" height="230" viewBox="0 0 334 230" style="display: block; width: 100%; height: 230px" preserveAspectRatio="xMidYMid slice">
             <circle class="sunglow" cx="236" cy="86" r="62" fill="#FFC46B" opacity="0.14"></circle>
             <circle cx="236" cy="86" r="34" fill="#FFC46B"></circle>
             <path d="M0,150 L70,104 L118,130 L186,46 L246,120 L290,92 L334,112 L334,230 L0,230 Z" fill="#A3B4E0"></path>
-            <path d="M186,46 L210,76 L198,74 L186,88 L176,72 L166,74 Z" fill="#FFFFFF" opacity="0.85"></path>
+            <path d="M186,46 L210,76 L198,74 L186,88 L176,72 L166,74 Z" fill="#14142A" opacity="0.85"></path>
             <path d="M0,196 L80,150 L150,178 L222,136 L282,166 L334,148 L334,230 L0,230 Z" fill="#7F92C8"></path>
             <polyline points="136,160 156,132 172,100 186,62" fill="none" stroke="#5B67A0" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round"></polyline>
             <polyline points="30,214 70,198 108,182 136,160" fill="none" stroke="{{did}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
@@ -147,7 +147,7 @@ class Component extends DCLogic {
         { name: 'Review spending', why: 'No surprises at month end', when: 'Monthly', color: '#5E8A1F', tint: 'rgba(143,179,74,0.18)', icon: 'M3 7h18v12H3zM3 11h18M7 15h4' },
         { name: 'Read 20 minutes', why: 'A quieter mind before bed', when: 'Weekdays', color: '#B8691F', tint: 'rgba(217,133,58,0.18)', icon: 'M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z' },
         { name: 'Phone down at 10', why: 'Fall asleep sooner', when: 'Tonight', color: '#B0457A', tint: 'rgba(199,90,142,0.18)', icon: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2' },
-        { name: 'Sleep by 11', why: 'Sharper mornings, calmer days', when: 'Tonight', color: '#5552C4', tint: 'rgba(101,99,217,0.20)', icon: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' }
+        { name: 'Sleep by 11:30', why: 'Sharper mornings, calmer days', when: 'Tonight · asked tomorrow', color: '#5552C4', tint: 'rgba(101,99,217,0.20)', icon: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' }
     ];
   }
 }

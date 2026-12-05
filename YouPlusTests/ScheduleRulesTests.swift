@@ -196,4 +196,53 @@ final class ScheduleRulesTests: XCTestCase {
         )
         XCTAssertFalse(ScheduleRules.isDue(h, on: date(2026, 1, 6), calendar: calendar))
     }
+
+    func testPausedThenScheduleMatchingDayStillNotDue() {
+        // Weekly Friday, paused the day before a Friday.
+        let h = habit(
+            schedule: .weekly([.friday]),
+            createdAt: date(2026, 1, 1),
+            pausedAt: date(2026, 1, 8) // Thu
+        )
+        // The Fri that falls after pause must be suppressed, even though the
+        // schedule matches.
+        XCTAssertFalse(ScheduleRules.isDue(h, on: date(2026, 1, 9), calendar: calendar))
+    }
+
+    // MARK: - start date in the future
+
+    func testStartDateInFutureSuppressesAllSchedules() {
+        // "today" for these assertions is 2026-06-01.
+        let today = date(2026, 6, 1)
+        let futureStart = date(2026, 6, 15)
+
+        // Daily
+        let d = habit(schedule: .daily, createdAt: futureStart)
+        XCTAssertFalse(ScheduleRules.isDue(d, on: today, calendar: calendar))
+        XCTAssertFalse(ScheduleRules.isDue(d, on: date(2026, 6, 14), calendar: calendar))
+        // Starts on its start date.
+        XCTAssertTrue(ScheduleRules.isDue(d, on: futureStart, calendar: calendar))
+        XCTAssertTrue(ScheduleRules.isDue(d, on: date(2026, 6, 16), calendar: calendar))
+
+        // Weekly: 15 Jun 2026 is a Monday. A Mon-only weekly habit starting
+        // then must not be due on earlier Mondays.
+        let w = habit(schedule: .weekly([.monday]), createdAt: futureStart)
+        XCTAssertFalse(ScheduleRules.isDue(w, on: date(2026, 6, 8), calendar: calendar))  // prior Mon
+        XCTAssertTrue(ScheduleRules.isDue(w, on: futureStart, calendar: calendar))       // start Mon
+        XCTAssertTrue(ScheduleRules.isDue(w, on: date(2026, 6, 22), calendar: calendar)) // next Mon
+
+        // Monthly 31st: habit starts 15 Jun 2026, so it must not be due on
+        // 31 May 2026 even though the schedule matches.
+        let m = habit(schedule: .monthly(31), createdAt: futureStart)
+        XCTAssertFalse(ScheduleRules.isDue(m, on: date(2026, 5, 31), calendar: calendar))
+        XCTAssertTrue(ScheduleRules.isDue(m, on: date(2026, 6, 30), calendar: calendar))
+        XCTAssertTrue(ScheduleRules.isDue(m, on: date(2026, 7, 31), calendar: calendar))
+
+        // Every N days: counting starts from the start date, not earlier.
+        let e = habit(schedule: .everyNDays(3), createdAt: futureStart)
+        XCTAssertFalse(ScheduleRules.isDue(e, on: date(2026, 6, 12), calendar: calendar))
+        XCTAssertFalse(ScheduleRules.isDue(e, on: date(2026, 6, 14), calendar: calendar))
+        XCTAssertTrue(ScheduleRules.isDue(e, on: futureStart, calendar: calendar))
+        XCTAssertTrue(ScheduleRules.isDue(e, on: date(2026, 6, 18), calendar: calendar))
+    }
 }

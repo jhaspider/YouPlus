@@ -34,3 +34,13 @@ Six weeks, from 30 Nov to 10 Jan. Each item is one Claude Code session. Paste th
 10a. **Design update (tab bar, Today scroll, check-in).** "Read the Tab bar, Today and Check-in sections in docs/SPEC.md and the updated design files (05a, 05b, 06, 06a, 08, 13, 13b and the L-* files). Raise the minimum iOS version to 26. Replace the tab bar with the floating TabView using tabBarMinimizeBehavior(.onScrollDown) and the check-in pill as tabViewBottomAccessory. Change the Today scroll so the trail scene scrolls away unchanged and the Day badge fades in on its own. Rebuild the check-in screen as one full-bleed card (no stack, no side or top margins) with the controls inside it, keep it swipeable left and right with the DID and MISSED stamps, and keep the Missed and Did buttons below it. Keep all existing tests passing."
 11. **Live-mode check.** Archive a Release build, install it, and confirm the Developer section and TEST badge are gone.
 12. **On your phone.** Install from Xcode or TestFlight, set your real habits, and do your first real check-in on 10 Jan.
+
+## Saturday 5 Dec · update after the first week of real use
+Read SPEC.md first; the changed parts are Spacing, Due, App launch, Notifications, Projection, Add a habit, Check-in, Day done, Progress, Settings and section 8. Do these in order, one branch each.
+
+13a. **Quick fixes.** Spacing on every screen, open on Today, Appearance really following System, and the Due rule (weekly habits only on their days) with tests.
+13b. **Start date and "ask about yesterday".** New Habit fields `startDate` and `asksAbout`, the Starts chips and date sheet (07c), the Ask about chips, previous-day cards in the check-in, and the edit window. Tests.
+13c. **Progress redesign.** Period button that cycles Week → Month → Year, tappable bars that show the date, cleaner By habit list.
+13d. **Morning heads-up.** Morning notification, the new evening text, 7 days scheduled ahead, Settings Reminders section, Developer "Send test notifications".
+13e. **Roast mode, offline first.** Settings Roast mode, built-in roast lines, the new Day done, Where you're headed on Day done and Progress, the kind switch. Works with no internet.
+13f. **Roast mode, AI and GIFs.** Keychain key screen, Claude API client, GIFs, notification texts from the roast writer, Developer "Roast preview".

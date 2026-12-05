@@ -51,7 +51,7 @@ struct TodayView: View {
                     showsTestBadge: DevTools.isTestModeOn
                 )
                 .padding(.horizontal, Spacing.screenSide)
-                .padding(.top, 64)
+                .padding(.top, Spacing.screenTop)
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
