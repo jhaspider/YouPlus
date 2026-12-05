@@ -30,62 +30,121 @@ enum ProgressMath {
         let percent: Int?
     }
 
-    // MARK: - windows
-
-    /// Consistency over a window of `days` days ending on `today` inclusive.
-    /// Returns nil when no habit was due at any point in the window.
-    static func windowConsistency(
-        habits: [Habit],
-        answers: [Answer],
-        today: Date,
-        days: Int,
-        calendar: Calendar = .current
-    ) -> Int? {
-        let range = windowRange(today: today, days: days, backBy: 0, calendar: calendar)
-        return consistency(habits: habits, answers: answers, days: range, calendar: calendar)
+    /// One bar on the Progress chart. For Week/Month bars `date` is a day;
+    /// for Year it's the first of that month. `dueCount == 0` means nothing
+    /// was due in the bar's time range — the bar is drawn empty and reads
+    /// as "no data" to VoiceOver.
+    struct Bar: Equatable, Sendable {
+        let date: Date
+        /// 0…100 or nil when nothing was due.
+        let percent: Int?
+        let didCount: Int
+        let dueCount: Int
     }
 
-    /// Current window's % minus the previous window's % (the same `days`-sized
-    /// window immediately before the current one). Nil when either side had
-    /// no due days — we can't compare against a void.
-    static func windowChange(
+    // MARK: - period summary
+
+    /// Big % for the currently selected period (SPEC §3 "Consistency %").
+    static func periodConsistency(
+        period: ProgressPeriod,
         habits: [Habit],
         answers: [Answer],
         today: Date,
-        days: Int,
         calendar: Calendar = .current
     ) -> Int? {
-        let current = windowConsistency(
-            habits: habits, answers: answers, today: today, days: days, calendar: calendar
+        consistency(
+            days: periodDays(period, today: today, calendar: calendar),
+            habits: habits,
+            answers: answers,
+            calendar: calendar
         )
-        let previousRange = windowRange(today: today, days: days, backBy: days, calendar: calendar)
+    }
+
+    /// Change in the big % vs the comparison baseline for this period
+    /// (SPEC §3 "Change"):
+    /// - Week: current 7 days vs the 7 days before.
+    /// - Month: this calendar month-to-date vs last month (whole).
+    /// - Year: this month (to date) vs January (whole) — explicitly *not*
+    ///   year-to-date here, even though the big % is YTD.
+    /// Nil when either side had no due days.
+    static func periodChange(
+        period: ProgressPeriod,
+        habits: [Habit],
+        answers: [Answer],
+        today: Date,
+        calendar: Calendar = .current
+    ) -> Int? {
+        let (currentDays, previousDays) = changeRanges(
+            period, today: today, calendar: calendar
+        )
+        let current = consistency(
+            days: currentDays, habits: habits, answers: answers, calendar: calendar
+        )
         let previous = consistency(
-            habits: habits, answers: answers, days: previousRange, calendar: calendar
+            days: previousDays, habits: habits, answers: answers, calendar: calendar
         )
         guard let c = current, let p = previous else { return nil }
         return c - p
     }
 
-    /// Daily consistency for each day in the window, oldest first. Each entry
-    /// is Did ÷ (due habits that day), rounded. Nil for days with nothing due.
-    static func dailySeries(
+    private static func changeRanges(
+        _ period: ProgressPeriod, today: Date, calendar: Calendar
+    ) -> (current: [Date], previous: [Date]) {
+        switch period {
+        case .week:
+            let current = lastSevenDays(today: today, calendar: calendar)
+            let todayStart = calendar.startOfDay(for: today)
+            let previous: [Date]
+            if let end = calendar.date(byAdding: .day, value: -7, to: todayStart) {
+                previous = daysEnding(at: end, length: 7, calendar: calendar)
+            } else {
+                previous = []
+            }
+            return (current, previous)
+        case .month:
+            return (
+                monthToDate(today: today, calendar: calendar),
+                previousMonthDays(today: today, calendar: calendar)
+            )
+        case .year:
+            return (
+                monthToDate(today: today, calendar: calendar),
+                monthDays(containing: januaryDate(in: today, calendar: calendar),
+                          calendar: calendar)
+            )
+        }
+    }
+
+    /// Bars for the chart. Week → one per day of the last 7 days. Month → one
+    /// per day from the 1st to today. Year → one per month from January
+    /// through today's month.
+    static func periodBars(
+        period: ProgressPeriod,
         habits: [Habit],
         answers: [Answer],
         today: Date,
-        days: Int,
         calendar: Calendar = .current
-    ) -> [Int?] {
-        windowRange(today: today, days: days, backBy: 0, calendar: calendar).map { day in
-            dayPercent(habits: habits, answers: answers, day: day, calendar: calendar)
+    ) -> [Bar] {
+        switch period {
+        case .week:
+            return dayBars(for: lastSevenDays(today: today, calendar: calendar),
+                           habits: habits, answers: answers, calendar: calendar)
+        case .month:
+            return dayBars(for: monthToDate(today: today, calendar: calendar),
+                           habits: habits, answers: answers, calendar: calendar)
+        case .year:
+            return monthBars(
+                through: today, habits: habits, answers: answers, calendar: calendar
+            )
         }
     }
 
     // MARK: - per habit (last 14 due days)
 
     /// Walks back from `today` through due days for `habit`, collecting up to
-    /// 14 most-recent outcomes. Stops at `createdAt` so days before the habit
-    /// existed are never counted. Returns outcomes oldest-first and the
-    /// rounded Did share over what was collected.
+    /// 14 most-recent outcomes. Stops at `effectiveStartDate` so days before
+    /// the habit existed are never counted. Returns outcomes oldest-first and
+    /// the rounded Did share over what was collected.
     static func perHabit(
         habit: Habit,
         answers: [Answer],
@@ -94,10 +153,10 @@ enum ProgressMath {
     ) -> PerHabit {
         let answerMap = answersByDay(for: habit.id, answers: answers, calendar: calendar)
         let todayStart = calendar.startOfDay(for: today)
-        let createdDay = calendar.startOfDay(for: habit.createdAt)
+        let startDay = calendar.startOfDay(for: habit.effectiveStartDate)
         var outcomes: [DayOutcome] = []
         var cursor: Date? = todayStart
-        while outcomes.count < 14, let day = cursor, day >= createdDay {
+        while outcomes.count < 14, let day = cursor, day >= startDay {
             if ScheduleRules.isDue(habit, on: day, calendar: calendar) {
                 outcomes.append(outcome(answer: answerMap[day]))
             }
@@ -123,33 +182,202 @@ enum ProgressMath {
         return .needsMore
     }
 
-    // MARK: - internals
+    // MARK: - period day ranges
 
-    private static func windowRange(
-        today: Date,
-        days: Int,
-        backBy: Int,
-        calendar: Calendar
+    private static func periodDays(
+        _ period: ProgressPeriod, today: Date, calendar: Calendar
     ) -> [Date] {
-        guard days > 0 else { return [] }
+        switch period {
+        case .week:  return lastSevenDays(today: today, calendar: calendar)
+        case .month: return monthToDate(today: today, calendar: calendar)
+        case .year:  return yearToDate(today: today, calendar: calendar)
+        }
+    }
+
+    private static func lastSevenDays(today: Date, calendar: Calendar) -> [Date] {
+        daysEnding(at: calendar.startOfDay(for: today), length: 7, calendar: calendar)
+    }
+
+    private static func monthToDate(today: Date, calendar: Calendar) -> [Date] {
+        guard let firstOfMonth = calendar.date(
+            from: calendar.dateComponents([.year, .month], from: today)
+        ) else { return [] }
         let todayStart = calendar.startOfDay(for: today)
-        guard let end = calendar.date(byAdding: .day, value: -backBy, to: todayStart) else {
+        return stride(fromDayInclusive: firstOfMonth, toDayInclusive: todayStart, calendar: calendar)
+    }
+
+    private static func previousMonthDays(today: Date, calendar: Calendar) -> [Date] {
+        guard let firstOfThisMonth = calendar.date(
+            from: calendar.dateComponents([.year, .month], from: today)
+        ), let firstOfLastMonth = calendar.date(
+            byAdding: .month, value: -1, to: firstOfThisMonth
+        ), let lastOfLastMonth = calendar.date(
+            byAdding: .day, value: -1, to: firstOfThisMonth
+        ) else { return [] }
+        return stride(
+            fromDayInclusive: firstOfLastMonth,
+            toDayInclusive: lastOfLastMonth,
+            calendar: calendar
+        )
+    }
+
+    private static func monthDays(containing date: Date, calendar: Calendar) -> [Date] {
+        guard let firstOfMonth = calendar.date(
+            from: calendar.dateComponents([.year, .month], from: date)
+        ), let range = calendar.range(of: .day, in: .month, for: date) else {
             return []
         }
-        var result: [Date] = []
-        result.reserveCapacity(days)
-        for offset in (0..<days).reversed() {
-            if let d = calendar.date(byAdding: .day, value: -offset, to: end) {
-                result.append(d)
+        return (0..<range.count).compactMap {
+            calendar.date(byAdding: .day, value: $0, to: firstOfMonth)
+        }
+    }
+
+    private static func yearToDate(today: Date, calendar: Calendar) -> [Date] {
+        guard let firstOfYear = calendar.date(
+            from: calendar.dateComponents([.year], from: today)
+        ) else { return [] }
+        return stride(
+            fromDayInclusive: firstOfYear,
+            toDayInclusive: calendar.startOfDay(for: today),
+            calendar: calendar
+        )
+    }
+
+    private static func januaryDate(in today: Date, calendar: Calendar) -> Date {
+        var parts = calendar.dateComponents([.year], from: today)
+        parts.month = 1
+        parts.day = 1
+        return calendar.date(from: parts) ?? today
+    }
+
+    private static func daysEnding(
+        at endDay: Date, length: Int, calendar: Calendar
+    ) -> [Date] {
+        guard length > 0 else { return [] }
+        var days: [Date] = []
+        days.reserveCapacity(length)
+        for offset in (0..<length).reversed() {
+            if let d = calendar.date(byAdding: .day, value: -offset, to: endDay) {
+                days.append(d)
             }
+        }
+        return days
+    }
+
+    private static func stride(
+        fromDayInclusive start: Date,
+        toDayInclusive end: Date,
+        calendar: Calendar
+    ) -> [Date] {
+        let startDay = calendar.startOfDay(for: start)
+        let endDay = calendar.startOfDay(for: end)
+        guard startDay <= endDay else { return [] }
+        var result: [Date] = []
+        var cursor = startDay
+        while cursor <= endDay {
+            result.append(cursor)
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
         }
         return result
     }
 
-    private static func consistency(
+    // MARK: - bars
+
+    private static func dayBars(
+        for days: [Date],
         habits: [Habit],
         answers: [Answer],
+        calendar: Calendar
+    ) -> [Bar] {
+        days.map { day in
+            dayBar(day: day, habits: habits, answers: answers, calendar: calendar)
+        }
+    }
+
+    private static func dayBar(
+        day: Date, habits: [Habit], answers: [Answer], calendar: Calendar
+    ) -> Bar {
+        var due = 0
+        var did = 0
+        for habit in habits where ScheduleRules.isDue(habit, on: day, calendar: calendar) {
+            due += 1
+            if answerValue(
+                for: habit.id, on: day, answers: answers, calendar: calendar
+            ) == .did {
+                did += 1
+            }
+        }
+        let percent: Int? = due > 0 ? roundedPercent(did: did, total: due) : nil
+        return Bar(
+            date: calendar.startOfDay(for: day),
+            percent: percent,
+            didCount: did,
+            dueCount: due
+        )
+    }
+
+    private static func monthBars(
+        through today: Date,
+        habits: [Habit],
+        answers: [Answer],
+        calendar: Calendar
+    ) -> [Bar] {
+        let currentMonth = calendar.component(.month, from: today)
+        guard let yearStart = calendar.date(
+            from: calendar.dateComponents([.year], from: today)
+        ) else { return [] }
+
+        return (1...currentMonth).compactMap { monthNumber -> Bar? in
+            guard let firstOfMonth = calendar.date(
+                byAdding: .month, value: monthNumber - 1, to: yearStart
+            ) else { return nil }
+            let days = monthDays(through: today, startingFrom: firstOfMonth, calendar: calendar)
+            var due = 0
+            var did = 0
+            for day in days {
+                for habit in habits where ScheduleRules.isDue(habit, on: day, calendar: calendar) {
+                    due += 1
+                    if answerValue(
+                        for: habit.id, on: day, answers: answers, calendar: calendar
+                    ) == .did {
+                        did += 1
+                    }
+                }
+            }
+            let percent: Int? = due > 0 ? roundedPercent(did: did, total: due) : nil
+            return Bar(
+                date: firstOfMonth,
+                percent: percent,
+                didCount: did,
+                dueCount: due
+            )
+        }
+    }
+
+    /// Days in `month` up to and including `today` — the current month ends
+    /// at `today`; earlier months run to their last day.
+    private static func monthDays(
+        through today: Date,
+        startingFrom firstOfMonth: Date,
+        calendar: Calendar
+    ) -> [Date] {
+        guard let range = calendar.range(of: .day, in: .month, for: firstOfMonth),
+              let lastOfMonth = calendar.date(
+                byAdding: .day, value: range.count - 1, to: firstOfMonth
+              )
+        else { return [] }
+        let todayStart = calendar.startOfDay(for: today)
+        let end = min(lastOfMonth, todayStart)
+        return stride(fromDayInclusive: firstOfMonth, toDayInclusive: end, calendar: calendar)
+    }
+
+    // MARK: - internals
+
+    private static func consistency(
         days: [Date],
+        habits: [Habit],
+        answers: [Answer],
         calendar: Calendar
     ) -> Int? {
         var did = 0
@@ -162,26 +390,6 @@ enum ProgressMath {
                 ) == .did {
                     did += 1
                 }
-            }
-        }
-        guard denom > 0 else { return nil }
-        return roundedPercent(did: did, total: denom)
-    }
-
-    private static func dayPercent(
-        habits: [Habit],
-        answers: [Answer],
-        day: Date,
-        calendar: Calendar
-    ) -> Int? {
-        var did = 0
-        var denom = 0
-        for habit in habits where ScheduleRules.isDue(habit, on: day, calendar: calendar) {
-            denom += 1
-            if answerValue(
-                for: habit.id, on: day, answers: answers, calendar: calendar
-            ) == .did {
-                did += 1
             }
         }
         guard denom > 0 else { return nil }

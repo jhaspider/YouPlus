@@ -3,15 +3,17 @@ import SwiftData
 
 /// SPEC §4 "Progress" · designs `13-progress.dc.html` + `L-progress-light.dc.html`.
 ///
-/// Title and 7D / 30D / 90D switch at the top, then the big consistency %
-/// with its change vs the previous window and the "last N days" subhead, the
-/// line chart over the window, and a "By habit" list of 14-day blocks with
-/// outcome lines. On day one (no answers at all), the Day-1 state replaces
+/// Title + a single period button in the top-right that cycles This week →
+/// This month → This year. Big consistency % with its vs-last change, a
+/// selected-bar line, a tappable bar chart with axis ticks, then the quieter
+/// "By habit" list. On day one (no answers at all), the Day-1 state replaces
 /// everything below the title.
 struct ProgressTabView: View {
     @Query(sort: \Habit.sortOrder) private var habits: [Habit]
     @Query(sort: \Answer.day) private var answers: [Answer]
-    @State private var window: ProgressWindow = .thirtyDays
+    @State private var period: ProgressPeriod = .week
+    @State private var selectedIndex: Int = 0
+    @State private var hasPinnedInitialSelection = false
 
     var body: some View {
         // Live tick so the % and chart re-settle across midnight and around
@@ -24,19 +26,16 @@ struct ProgressTabView: View {
     @ViewBuilder
     private func content(now: Date) -> some View {
         let calendar = Calendar.current
-        let activeHabits = habits
         let hasAnyAnswer = !answers.isEmpty
 
         ZStack {
             Color.appBackground.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    header(showsRange: hasAnyAnswer)
+                    header(showsPeriod: hasAnyAnswer)
 
                     if hasAnyAnswer {
-                        populated(
-                            now: now, calendar: calendar, activeHabits: activeHabits
-                        )
+                        populated(now: now, calendar: calendar)
                     } else {
                         ProgressEmptyView()
                             .padding(.top, 16)
@@ -52,81 +51,130 @@ struct ProgressTabView: View {
         }
     }
 
-    // MARK: - header (title + range)
+    // MARK: - header (title + period button)
 
     @ViewBuilder
-    private func header(showsRange: Bool) -> some View {
+    private func header(showsPeriod: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text("Progress")
                 .font(.screenTitle)
                 .foregroundStyle(Color.textPrimary)
             Spacer()
-            if showsRange {
-                RangePicker(selection: $window)
+            if showsPeriod {
+                PeriodButton(selection: $period) {
+                    // Reset the bar selection when the user flips period so
+                    // the "today / this month" bar stays pinned by default.
+                    selectedIndex = Int.max
+                }
             }
         }
     }
 
-    // MARK: - populated
+    // MARK: - populated body
 
     @ViewBuilder
-    private func populated(
-        now: Date, calendar: Calendar, activeHabits: [Habit]
-    ) -> some View {
-        let percent = ProgressMath.windowConsistency(
-            habits: activeHabits, answers: answers,
-            today: now, days: window.days, calendar: calendar
+    private func populated(now: Date, calendar: Calendar) -> some View {
+        let percent = ProgressMath.periodConsistency(
+            period: period, habits: habits, answers: answers,
+            today: now, calendar: calendar
         )
-        let change = ProgressMath.windowChange(
-            habits: activeHabits, answers: answers,
-            today: now, days: window.days, calendar: calendar
+        let change = ProgressMath.periodChange(
+            period: period, habits: habits, answers: answers,
+            today: now, calendar: calendar
         )
-        let series = ProgressMath.dailySeries(
-            habits: activeHabits, answers: answers,
-            today: now, days: window.days, calendar: calendar
+        let bars = ProgressMath.periodBars(
+            period: period, habits: habits, answers: answers,
+            today: now, calendar: calendar
         )
 
         VStack(alignment: .leading, spacing: 0) {
-            summaryBlock(percent: percent, change: change)
-                .padding(.top, 28)
+            summaryBlock(percent: percent, change: change, now: now, calendar: calendar)
+                .padding(.top, 22)
 
-            ConsistencyChart(series: series)
+            selectedBarLine(bars: bars, now: now, calendar: calendar)
                 .padding(.top, 20)
 
-            byHabit(now: now, calendar: calendar, activeHabits: activeHabits)
-                .padding(.top, 28)
+            ProgressBarChart(
+                bars: bars,
+                period: period,
+                selectedIndex: barBinding(count: bars.count)
+            )
+            .padding(.top, 10)
+
+            byHabit(now: now, calendar: calendar)
+                .padding(.top, 30)
+        }
+        .onChange(of: bars.count, initial: true) { _, count in
+            // Latest bar selected by default, per SPEC §4 "Progress".
+            if !hasPinnedInitialSelection || selectedIndex >= count {
+                selectedIndex = max(0, count - 1)
+                hasPinnedInitialSelection = true
+            }
         }
     }
 
-    private func summaryBlock(percent: Int?, change: Int?) -> some View {
+    private func barBinding(count: Int) -> Binding<Int> {
+        Binding(
+            get: { min(max(0, selectedIndex), max(0, count - 1)) },
+            set: { selectedIndex = $0 }
+        )
+    }
+
+    private func summaryBlock(
+        percent: Int?, change: Int?, now: Date, calendar: Calendar
+    ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(percent.map { "\($0)%" } ?? "—")
                     .font(.bigNumber)
                     .foregroundStyle(Color.textPrimary)
                     .monospacedDigit()
                 if let c = change {
-                    Text(changeLabel(c))
+                    Text(changeLabel(c, now: now, calendar: calendar))
                         .font(AppFont.body(14, weight: .semibold))
                         .foregroundStyle(changeColor(c))
                         .monospacedDigit()
-                        .accessibilityLabel(changeA11y(c))
+                        .accessibilityLabel(changeA11y(c, now: now, calendar: calendar))
                 }
             }
-            Text(window.subheadPhrase)
+            Text(period.subheadPhrase(today: now, calendar: calendar))
                 .font(AppFont.body(14))
                 .foregroundStyle(Color.textSecondary)
         }
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder
+    private func selectedBarLine(
+        bars: [ProgressMath.Bar], now: Date, calendar: Calendar
+    ) -> some View {
+        if bars.isEmpty {
+            EmptyView()
+        } else {
+            let safeIndex = min(max(0, selectedIndex), bars.count - 1)
+            let isLast = safeIndex == bars.count - 1
+            let formatted = ProgressChartFormatter().selectedLabel(
+                for: bars[safeIndex], isLast: isLast, period: period,
+                today: now, calendar: calendar
+            )
+            (
+                Text(formatted.title)
+                    .font(AppFont.body(14, weight: .semibold))
+                    .foregroundStyle(Color.textPrimary)
+                + Text(" \(formatted.detail)")
+                    .font(AppFont.body(14))
+                    .foregroundStyle(Color.textSecondary)
+            )
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Selected: \(formatted.title), \(formatted.detail)")
+        }
+    }
+
     // MARK: - by habit
 
     @ViewBuilder
-    private func byHabit(
-        now: Date, calendar: Calendar, activeHabits: [Habit]
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+    private func byHabit(now: Date, calendar: Calendar) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text("By habit")
                     .font(AppFont.body(13, weight: .semibold))
@@ -136,14 +184,17 @@ struct ProgressTabView: View {
                     .font(AppFont.body(12))
                     .foregroundStyle(Color.textTertiary)
             }
-
-            VStack(alignment: .leading, spacing: 18) {
-                ForEach(activeHabits) { habit in
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(habits.enumerated()), id: \.element.id) { index, habit in
                     let data = ProgressMath.perHabit(
                         habit: habit, answers: answers,
                         today: now, calendar: calendar
                     )
                     ProgressHabitRow(habit: habit, data: data)
+                        .padding(.vertical, 12)
+                    if index < habits.count - 1 {
+                        Divider().overlay(Color.border.opacity(0.6))
+                    }
                 }
             }
         }
@@ -151,10 +202,11 @@ struct ProgressTabView: View {
 
     // MARK: - change formatting
 
-    private func changeLabel(_ c: Int) -> String {
-        if c > 0 { return "↑ \(c)" }
-        if c < 0 { return "↓ \(abs(c))" }
-        return "→ 0"
+    private func changeLabel(_ c: Int, now: Date, calendar: Calendar) -> String {
+        let suffix = period.changeSuffix(today: now, calendar: calendar)
+        if c > 0 { return "↑ \(c) \(suffix)" }
+        if c < 0 { return "↓ \(abs(c)) \(suffix)" }
+        return "→ 0 \(suffix)"
     }
 
     private func changeColor(_ c: Int) -> Color {
@@ -163,10 +215,11 @@ struct ProgressTabView: View {
         return Color.textSecondary
     }
 
-    private func changeA11y(_ c: Int) -> String {
-        if c > 0 { return "Up \(c) points" }
-        if c < 0 { return "Down \(abs(c)) points" }
-        return "No change"
+    private func changeA11y(_ c: Int, now: Date, calendar: Calendar) -> String {
+        let suffix = period.changeSuffix(today: now, calendar: calendar)
+        if c > 0 { return "Up \(c) points \(suffix)" }
+        if c < 0 { return "Down \(abs(c)) points \(suffix)" }
+        return "No change \(suffix)"
     }
 }
 

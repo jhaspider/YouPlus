@@ -39,27 +39,28 @@ final class ProgressMathTests: XCTestCase {
         Answer(habitId: habit.id, day: calendar.startOfDay(for: day), value: value)
     }
 
-    // Anchor: Apr 2 2026 is a Thursday (Jan 1 2026 = Thu, +91d → same weekday).
-    // A 7-day window ending Apr 2: Mar 27 Fri · Sat · Sun · Mon · Tue · Wed · Apr 2 Thu.
+    // Anchor: Apr 2 2026 is a Thursday. "This week" window = last 7 days
+    // ending Apr 2 = Mar 27 Fri → Apr 2 Thu.
 
-    // MARK: - windowConsistency
+    // MARK: - periodConsistency (Week)
 
-    func testWindowConsistencyAllDidIs100() {
+    func testWeekConsistencyAllDidIs100() {
         let today = date(2026, 4, 2)
         let h = habit(schedule: .daily, createdAt: date(2026, 3, 1))
         let answers = (0..<7).map { offset in
             answer(for: h, on: calendar.date(byAdding: .day, value: -offset, to: today)!, .did)
         }
         XCTAssertEqual(
-            ProgressMath.windowConsistency(
-                habits: [h], answers: answers, today: today, days: 7, calendar: calendar
+            ProgressMath.periodConsistency(
+                period: .week, habits: [h], answers: answers,
+                today: today, calendar: calendar
             ),
             100
         )
     }
 
-    func testWindowConsistencyMixedUnansweredCountsInDenominator() {
-        // 4 Did, 2 Missed, 1 unanswered (today) → 4/7 = 57%.
+    func testWeekConsistencyMixedUnansweredCountsInDenominator() {
+        // 4 Did, 2 Missed, 1 unanswered → 4/7 = 57%.
         let today = date(2026, 4, 2)
         let h = habit(schedule: .daily, createdAt: date(2026, 3, 1))
         let did = [1, 2, 3, 4].map { offset in
@@ -69,39 +70,30 @@ final class ProgressMathTests: XCTestCase {
             answer(for: h, on: calendar.date(byAdding: .day, value: -offset, to: today)!, .missed)
         }
         XCTAssertEqual(
-            ProgressMath.windowConsistency(
-                habits: [h], answers: did + missed, today: today, days: 7, calendar: calendar
+            ProgressMath.periodConsistency(
+                period: .week, habits: [h], answers: did + missed,
+                today: today, calendar: calendar
             ),
             57
         )
     }
 
-    func testWindowConsistencyIsNilWhenNothingDue() {
-        // Sunday · weekdays habit · 1-day window → nothing due.
-        let today = date(2026, 1, 11) // Sunday
-        let h = habit(schedule: .weekdays, createdAt: date(2026, 1, 1))
-        XCTAssertNil(
-            ProgressMath.windowConsistency(
-                habits: [h], answers: [], today: today, days: 1, calendar: calendar
-            )
-        )
-    }
-
-    func testWindowConsistencyWeeklyCountsOnlyScheduledDays() {
-        // Friday-only weekly · 7-day window ending Apr 2 Thu → 1 Friday (Mar 27).
+    func testWeekConsistencyWeeklyCountsOnlyScheduledDays() {
+        // Friday-only · 7-day window ending Apr 2 Thu → 1 Friday (Mar 27).
         let today = date(2026, 4, 2)
         let h = habit(schedule: .weekly([.friday]), createdAt: date(2026, 1, 1))
         let a = [answer(for: h, on: date(2026, 3, 27), .did)]
         XCTAssertEqual(
-            ProgressMath.windowConsistency(
-                habits: [h], answers: a, today: today, days: 7, calendar: calendar
+            ProgressMath.periodConsistency(
+                period: .week, habits: [h], answers: a,
+                today: today, calendar: calendar
             ),
             100
         )
     }
 
-    func testWindowConsistencyPausedHabitStopsBeingDue() {
-        // Daily, paused on Mar 30 → due days in [Mar 27…Apr 2] = Mar 27/28/29.
+    func testWeekConsistencyPausedHabitStopsBeingDue() {
+        // Daily paused Mar 30 → due days in [Mar 27…Apr 2] = Mar 27/28/29.
         let today = date(2026, 4, 2)
         let h = habit(
             schedule: .daily,
@@ -114,49 +106,58 @@ final class ProgressMathTests: XCTestCase {
             answer(for: h, on: date(2026, 3, 29), .did)
         ]
         XCTAssertEqual(
-            ProgressMath.windowConsistency(
-                habits: [h], answers: a, today: today, days: 7, calendar: calendar
+            ProgressMath.periodConsistency(
+                period: .week, habits: [h], answers: a,
+                today: today, calendar: calendar
             ),
             100
         )
     }
 
-    func testWindowConsistencyIgnoresDaysBeforeCreatedAt() {
-        // createdAt = Mar 31 → due days in [Mar 27…Apr 2] = Mar 31, Apr 1, Apr 2.
-        // 2 Did + 1 Missed → 67%.
-        let today = date(2026, 4, 2)
-        let h = habit(schedule: .daily, createdAt: date(2026, 3, 31))
-        let a = [
-            answer(for: h, on: date(2026, 3, 31), .did),
-            answer(for: h, on: date(2026, 4, 1), .did),
-            answer(for: h, on: date(2026, 4, 2), .missed)
-        ]
+    // MARK: - periodConsistency (Month, Year)
+
+    func testMonthConsistencyUsesMonthToDate() {
+        // today = 15 Apr 2026. "This month" = Apr 1…Apr 15 = 15 due days.
+        // 10 Did → 67%.
+        let today = date(2026, 4, 15)
+        let h = habit(schedule: .daily, createdAt: date(2026, 1, 1))
+        let didDays = (1...10).map { answer(for: h, on: date(2026, 4, $0), .did) }
+        let missedDays = (11...15).map { answer(for: h, on: date(2026, 4, $0), .missed) }
         XCTAssertEqual(
-            ProgressMath.windowConsistency(
-                habits: [h], answers: a, today: today, days: 7, calendar: calendar
+            ProgressMath.periodConsistency(
+                period: .month, habits: [h], answers: didDays + missedDays,
+                today: today, calendar: calendar
             ),
             67
         )
     }
 
-    func testWindowConsistencyTodayUnansweredCountsAgainst() {
-        // Daily · 7 days of history · today not answered → 6/7 = 86%.
-        let today = date(2026, 4, 2)
-        let h = habit(schedule: .daily, createdAt: date(2026, 3, 27))
-        let a = (1...6).map { offset in
-            answer(for: h, on: calendar.date(byAdding: .day, value: -offset, to: today)!, .did)
+    func testYearConsistencyUsesJanuaryToToday() {
+        // today = 15 Feb 2026. "This year" = Jan 1 … Feb 15 = 46 due days.
+        // 23 Did → 50%.
+        let today = date(2026, 2, 15)
+        let h = habit(schedule: .daily, createdAt: date(2026, 1, 1))
+        var answers: [Answer] = []
+        for day in 1...23 {
+            let d = calendar.date(byAdding: .day, value: day - 1, to: date(2026, 1, 1))!
+            answers.append(answer(for: h, on: d, .did))
+        }
+        for day in 24...46 {
+            let d = calendar.date(byAdding: .day, value: day - 1, to: date(2026, 1, 1))!
+            answers.append(answer(for: h, on: d, .missed))
         }
         XCTAssertEqual(
-            ProgressMath.windowConsistency(
-                habits: [h], answers: a, today: today, days: 7, calendar: calendar
+            ProgressMath.periodConsistency(
+                period: .year, habits: [h], answers: answers,
+                today: today, calendar: calendar
             ),
-            86
+            50
         )
     }
 
-    // MARK: - windowChange
+    // MARK: - periodChange
 
-    func testWindowChangeRisingIsPositive() {
+    func testWeekChangeRisingIsPositive() {
         // Previous 7d all Missed, current 7d all Did → +100.
         let today = date(2026, 4, 2)
         let h = habit(schedule: .daily, createdAt: date(2026, 3, 1))
@@ -167,14 +168,15 @@ final class ProgressMathTests: XCTestCase {
             answer(for: h, on: calendar.date(byAdding: .day, value: -offset, to: today)!, .missed)
         }
         XCTAssertEqual(
-            ProgressMath.windowChange(
-                habits: [h], answers: current + previous, today: today, days: 7, calendar: calendar
+            ProgressMath.periodChange(
+                period: .week, habits: [h], answers: current + previous,
+                today: today, calendar: calendar
             ),
             100
         )
     }
 
-    func testWindowChangeNilWhenPreviousHasNothingDue() {
+    func testWeekChangeNilWhenPreviousHasNothingDue() {
         // Habit created inside current window → previous window is empty.
         let today = date(2026, 4, 2)
         let h = habit(schedule: .daily, createdAt: date(2026, 3, 28))
@@ -183,53 +185,144 @@ final class ProgressMathTests: XCTestCase {
             date(2026, 3, 31), date(2026, 4, 1), date(2026, 4, 2)
         ].map { answer(for: h, on: $0, .did) }
         XCTAssertNil(
-            ProgressMath.windowChange(
-                habits: [h], answers: current, today: today, days: 7, calendar: calendar
+            ProgressMath.periodChange(
+                period: .week, habits: [h], answers: current,
+                today: today, calendar: calendar
             )
         )
     }
 
-    // MARK: - dailySeries
+    func testMonthChangeComparesToLastMonth() {
+        // today = 5 Apr 2026. Current month-to-date = 5 Did → 100%.
+        // Last month (whole of March): 15 Did + 16 Missed → 48%.
+        // Change = 100 − 48 = 52.
+        let today = date(2026, 4, 5)
+        let h = habit(schedule: .daily, createdAt: date(2026, 1, 1))
 
-    func testDailySeriesOldestFirst() {
-        // Daily · 3 days: Mar 31 Did, Apr 1 Missed, Apr 2 unanswered.
-        let today = date(2026, 4, 2)
-        let h = habit(schedule: .daily, createdAt: date(2026, 3, 1))
-        let a = [
-            answer(for: h, on: date(2026, 3, 31), .did),
-            answer(for: h, on: date(2026, 4, 1), .missed)
-        ]
+        var answers: [Answer] = []
+        answers += (1...5).map { answer(for: h, on: date(2026, 4, $0), .did) }
+        answers += (1...15).map { answer(for: h, on: date(2026, 3, $0), .did) }
+        answers += (16...31).map { answer(for: h, on: date(2026, 3, $0), .missed) }
+
         XCTAssertEqual(
-            ProgressMath.dailySeries(
-                habits: [h], answers: a, today: today, days: 3, calendar: calendar
+            ProgressMath.periodChange(
+                period: .month, habits: [h], answers: answers,
+                today: today, calendar: calendar
             ),
-            [100, 0, 0]
+            52
         )
     }
 
-    func testDailySeriesNilForDaysWithNothingDue() {
-        // Weekdays habit · 3-day window ending Sunday Jan 11:
-        // Jan 9 Fri (due) · Jan 10 Sat (nil) · Jan 11 Sun (nil).
-        let today = date(2026, 1, 11)
-        let h = habit(schedule: .weekdays, createdAt: date(2026, 1, 1))
-        let a = [answer(for: h, on: date(2026, 1, 9), .did)]
+    func testYearChangeComparesCurrentMonthToJanuary() {
+        // today = 15 Apr 2026. Jan (whole): 15 Did / 16 Missed → 48%.
+        // Apr month-to-date (1…15): 10 Did / 5 Missed → 67%.
+        // Change = 67 − 48 = 19. SPEC §3: "Year: this month vs January".
+        let today = date(2026, 4, 15)
+        let h = habit(schedule: .daily, createdAt: date(2026, 1, 1))
+
+        var answers: [Answer] = []
+        answers += (1...15).map { answer(for: h, on: date(2026, 1, $0), .did) }
+        answers += (16...31).map { answer(for: h, on: date(2026, 1, $0), .missed) }
+        answers += (1...10).map { answer(for: h, on: date(2026, 4, $0), .did) }
+        answers += (11...15).map { answer(for: h, on: date(2026, 4, $0), .missed) }
+
         XCTAssertEqual(
-            ProgressMath.dailySeries(
-                habits: [h], answers: a, today: today, days: 3, calendar: calendar
+            ProgressMath.periodChange(
+                period: .year, habits: [h], answers: answers,
+                today: today, calendar: calendar
             ),
-            [100, nil, nil]
+            19
         )
+    }
+
+    // MARK: - periodBars
+
+    func testWeekBarsSevenBarsEndingOnToday() {
+        let today = date(2026, 4, 2)
+        let h = habit(schedule: .daily, createdAt: date(2026, 1, 1))
+        let a = (0..<7).map { offset in
+            answer(for: h, on: calendar.date(byAdding: .day, value: -offset, to: today)!,
+                   offset == 0 ? .missed : .did)
+        }
+
+        let bars = ProgressMath.periodBars(
+            period: .week, habits: [h], answers: a,
+            today: today, calendar: calendar
+        )
+        XCTAssertEqual(bars.count, 7)
+        XCTAssertEqual(bars.first?.date, date(2026, 3, 27))
+        XCTAssertEqual(bars.last?.date, date(2026, 4, 2))
+        // Latest bar is Missed → 0%.
+        XCTAssertEqual(bars.last?.percent, 0)
+        XCTAssertEqual(bars.last?.didCount, 0)
+        XCTAssertEqual(bars.last?.dueCount, 1)
+        // First bar is Did → 100%.
+        XCTAssertEqual(bars.first?.percent, 100)
+    }
+
+    func testWeekBarsNilPercentWhenNothingDue() {
+        // Weekdays habit · bar for Saturday Jan 10 → nothing due.
+        let today = date(2026, 1, 11) // Sunday
+        let h = habit(schedule: .weekdays, createdAt: date(2026, 1, 1))
+
+        let bars = ProgressMath.periodBars(
+            period: .week, habits: [h], answers: [],
+            today: today, calendar: calendar
+        )
+        // Sun Jan 11 → due count 0; Jan 10 Sat → 0; Jan 9 Fri → due.
+        XCTAssertEqual(bars.count, 7)
+        XCTAssertEqual(bars.last?.date, date(2026, 1, 11))
+        XCTAssertEqual(bars.last?.percent, nil)
+        XCTAssertEqual(bars.last?.dueCount, 0)
+    }
+
+    func testMonthBarsRunFromFirstToToday() {
+        let today = date(2026, 4, 5)
+        let h = habit(schedule: .daily, createdAt: date(2026, 1, 1))
+        let bars = ProgressMath.periodBars(
+            period: .month, habits: [h], answers: [],
+            today: today, calendar: calendar
+        )
+        XCTAssertEqual(bars.count, 5)
+        XCTAssertEqual(bars.first?.date, date(2026, 4, 1))
+        XCTAssertEqual(bars.last?.date, date(2026, 4, 5))
+    }
+
+    func testYearBarsOneBarPerMonthThroughCurrentMonth() {
+        // today = 15 Apr 2026 → 4 bars (Jan, Feb, Mar, Apr).
+        let today = date(2026, 4, 15)
+        let h = habit(schedule: .daily, createdAt: date(2026, 1, 1))
+
+        // Give January 20 Did / 11 Missed = 65%.
+        var answers: [Answer] = []
+        answers += (1...20).map { answer(for: h, on: date(2026, 1, $0), .did) }
+        answers += (21...31).map { answer(for: h, on: date(2026, 1, $0), .missed) }
+
+        let bars = ProgressMath.periodBars(
+            period: .year, habits: [h], answers: answers,
+            today: today, calendar: calendar
+        )
+        XCTAssertEqual(bars.count, 4)
+        XCTAssertEqual(bars[0].date, date(2026, 1, 1))
+        XCTAssertEqual(bars[1].date, date(2026, 2, 1))
+        XCTAssertEqual(bars[2].date, date(2026, 3, 1))
+        XCTAssertEqual(bars[3].date, date(2026, 4, 1))
+        XCTAssertEqual(bars[0].percent, 65)
+        XCTAssertEqual(bars[0].didCount, 20)
+        XCTAssertEqual(bars[0].dueCount, 31)
+        // April bar runs 1…15 with no answers → 0%.
+        XCTAssertEqual(bars[3].percent, 0)
+        XCTAssertEqual(bars[3].didCount, 0)
+        XCTAssertEqual(bars[3].dueCount, 15)
     }
 
     // MARK: - perHabit (last 14 due days)
 
     func testPerHabitWeeklyCollects14Mondays() {
-        // Monday-only · createdAt Dec 1 2025 (a Monday, well before 14 Mondays
-        // back from Apr 2 2026 Thu) → 14 outcomes, oldest first.
+        // Monday-only · createdAt Dec 1 2025 (Monday) → 14 Mondays ending Mar 30 2026.
         let today = date(2026, 4, 2)
         let h = habit(schedule: .weekly([.monday]), createdAt: date(2025, 12, 1))
 
-        // 14 Mondays ending Mar 30 2026.
         let mondays: [Date] = [
             date(2025, 12, 29),
             date(2026, 1, 5), date(2026, 1, 12), date(2026, 1, 19), date(2026, 1, 26),
@@ -248,7 +341,6 @@ final class ProgressMathTests: XCTestCase {
     }
 
     func testPerHabitNewWeeklyHasFewerThan14() {
-        // Monday-only · createdAt Jan 1 2026 Thu → first Monday Jan 5 → 13 Mondays through Mar 30.
         let today = date(2026, 4, 2)
         let h = habit(schedule: .weekly([.monday]), createdAt: date(2026, 1, 1))
         let result = ProgressMath.perHabit(
@@ -260,7 +352,6 @@ final class ProgressMathTests: XCTestCase {
     }
 
     func testPerHabitEmptyWhenHabitNotYetDue() {
-        // Habit created tomorrow → no due days yet.
         let today = date(2026, 4, 2)
         let h = habit(schedule: .daily, createdAt: date(2026, 4, 3))
         let result = ProgressMath.perHabit(
@@ -271,8 +362,6 @@ final class ProgressMathTests: XCTestCase {
     }
 
     func testPerHabitDailyMixOfOutcomesOldestFirst() {
-        // Daily · 14 days ending today.
-        // Make: Did on day 0 (today) and the last Monday, Missed on day 1, unanswered otherwise.
         let today = date(2026, 4, 2)
         let h = habit(schedule: .daily, createdAt: date(2026, 1, 1))
         let a = [
@@ -283,7 +372,6 @@ final class ProgressMathTests: XCTestCase {
             habit: h, answers: a, today: today, calendar: calendar
         )
         XCTAssertEqual(result.outcomes.count, 14)
-        // Oldest first: indexes 0…11 unanswered, 12 missed, 13 did.
         XCTAssertEqual(result.outcomes.last, .did)
         XCTAssertEqual(result.outcomes[result.outcomes.count - 2], .missed)
         XCTAssertEqual(result.outcomes.prefix(12), ArraySlice(Array(repeating: .unanswered, count: 12)))
@@ -291,7 +379,6 @@ final class ProgressMathTests: XCTestCase {
     }
 
     func testPerHabitPausedStopsCountingNewDueDays() {
-        // Daily, paused Mar 30 → due days in last 14 stop on Mar 29.
         let today = date(2026, 4, 2)
         let h = habit(
             schedule: .daily,
@@ -301,8 +388,6 @@ final class ProgressMathTests: XCTestCase {
         let result = ProgressMath.perHabit(
             habit: h, answers: [], today: today, calendar: calendar
         )
-        // Walk back: Apr 2 not due, Apr 1 not due, Mar 31 not due, Mar 30 not due,
-        // Mar 29 due, Mar 28 due, … collect 14 going back.
         XCTAssertEqual(result.outcomes.count, 14)
         XCTAssertEqual(result.outcomes, Array(repeating: .unanswered, count: 14))
     }
@@ -332,10 +417,51 @@ final class ProgressMathTests: XCTestCase {
             answer(for: h, on: calendar.date(byAdding: .day, value: -offset, to: today)!, .missed)
         }
         XCTAssertEqual(
-            ProgressMath.windowConsistency(
-                habits: [h], answers: did + missed, today: today, days: 7, calendar: calendar
+            ProgressMath.periodConsistency(
+                period: .week, habits: [h], answers: did + missed,
+                today: today, calendar: calendar
             ),
             43
+        )
+    }
+
+    // MARK: - ProgressPeriod cycle & labels
+
+    func testPeriodCycle() {
+        XCTAssertEqual(ProgressPeriod.week.next, .month)
+        XCTAssertEqual(ProgressPeriod.month.next, .year)
+        XCTAssertEqual(ProgressPeriod.year.next, .week)
+    }
+
+    func testPeriodSubheadsUseLiveMonthName() {
+        let nov15 = date(2026, 11, 15)
+        XCTAssertEqual(
+            ProgressPeriod.week.subheadPhrase(today: nov15, calendar: calendar),
+            "of habits done this week"
+        )
+        XCTAssertEqual(
+            ProgressPeriod.month.subheadPhrase(today: nov15, calendar: calendar),
+            "of habits done in November"
+        )
+        XCTAssertEqual(
+            ProgressPeriod.year.subheadPhrase(today: nov15, calendar: calendar),
+            "of habits done since January"
+        )
+    }
+
+    func testPeriodChangeSuffixesUseLastMonthName() {
+        let nov15 = date(2026, 11, 15)
+        XCTAssertEqual(
+            ProgressPeriod.week.changeSuffix(today: nov15, calendar: calendar),
+            "vs last week"
+        )
+        XCTAssertEqual(
+            ProgressPeriod.month.changeSuffix(today: nov15, calendar: calendar),
+            "vs October"
+        )
+        XCTAssertEqual(
+            ProgressPeriod.year.changeSuffix(today: nov15, calendar: calendar),
+            "since January"
         )
     }
 }
