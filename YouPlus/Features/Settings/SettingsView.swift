@@ -28,7 +28,7 @@ struct SettingsView: View {
                     header
                         .padding(.top, Spacing.screenTop)
                         .padding(.horizontal, Spacing.screenSide)
-                    checkInSection(settings: settings)
+                    remindersSection(settings: settings)
                         .padding(.top, 32)
                         .padding(.horizontal, Spacing.screenSide)
                     appearanceSection(settings: settings)
@@ -101,28 +101,60 @@ struct SettingsView: View {
         }
     }
 
-    private func checkInSection(settings: AppSettings) -> some View {
+    private func remindersSection(settings: AppSettings) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionLabel(text: "Nightly check-in")
+            SectionLabel(text: "Reminders")
                 .padding(.bottom, 8)
+
             CheckInTimeRow(
                 minutesSinceMidnight: Binding(
                     get: { settings.checkInTime },
                     set: { newValue in
                         settings.checkInTime = newValue
-                        Task { await ReminderCoordinator.rescheduleFromContext(modelContext) }
+                        rescheduleReminders()
                     }
                 )
             )
+
+            Divider().overlay(Color.track)
+
+            Toggle(isOn: Binding(
+                get: { settings.isMorningOn },
+                set: { newValue in
+                    settings.isMorningOn = newValue
+                    rescheduleReminders()
+                }
+            )) {
+                Text("Morning heads-up")
+                    .font(.bodyText)
+                    .foregroundStyle(Color.textPrimary)
+            }
+            .tint(Color.did)
+            .frame(minHeight: 60)
+
+            if settings.isMorningOn {
+                Divider().overlay(Color.track)
+                MorningTimeRow(
+                    minutesSinceMidnight: Binding(
+                        get: { settings.morningTime },
+                        set: { newValue in
+                            settings.morningTime = newValue
+                            rescheduleReminders()
+                        }
+                    )
+                )
+            }
+
             if notificationService.authorizationStatus == .denied {
                 NotificationsOffLine()
                     .padding(.top, 6)
             }
-            Text("One reminder a night, only when something is due.")
+
+            Text("Only on days something is due. Weekly and monthly habits show up on their day only.")
                 .font(.small)
                 .foregroundStyle(Color.textTertiary)
                 .lineSpacing(2)
-                .padding(.top, 4)
+                .padding(.top, 8)
         }
         .task {
             await notificationService.refreshAuthorizationStatus()
@@ -132,6 +164,11 @@ struct SettingsView: View {
                 Task { await notificationService.refreshAuthorizationStatus() }
             }
         }
+    }
+
+    private func rescheduleReminders() {
+        try? modelContext.save()
+        Task { await ReminderCoordinator.rescheduleFromContext(modelContext) }
     }
 
     private func appearanceSection(settings: AppSettings) -> some View {

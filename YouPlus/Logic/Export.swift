@@ -32,6 +32,9 @@ struct SettingsDTO: Codable, Equatable {
     var checkInTime: Int
     var appearance: AppAppearance
     var lastExportedAt: Date?
+    /// Optional for backward compatibility with older v1 exports.
+    var morningOn: Bool?
+    var morningTime: Int?
 }
 
 struct ExportDocument: Codable, Equatable {
@@ -59,7 +62,9 @@ enum Export {
             settings: settings.map(SettingsDTO.init(from:)) ?? SettingsDTO(
                 checkInTime: 21 * 60 + 30,
                 appearance: .system,
-                lastExportedAt: nil
+                lastExportedAt: nil,
+                morningOn: true,
+                morningTime: 8 * 60
             )
         )
     }
@@ -162,7 +167,9 @@ private extension SettingsDTO {
         self.init(
             checkInTime: settings.checkInTime,
             appearance: settings.appearance,
-            lastExportedAt: settings.lastExportedAt
+            lastExportedAt: settings.lastExportedAt,
+            morningOn: settings.isMorningOn,
+            morningTime: settings.morningTime
         )
     }
 
@@ -170,7 +177,9 @@ private extension SettingsDTO {
         AppSettings(
             checkInTime: checkInTime,
             appearance: appearance,
-            lastExportedAt: lastExportedAt
+            lastExportedAt: lastExportedAt,
+            morningOn: morningOn ?? true,
+            morningTime: morningTime ?? (8 * 60)
         )
     }
 }

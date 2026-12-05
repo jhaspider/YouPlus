@@ -39,29 +39,27 @@ final class ReminderPlannerTests: XCTestCase {
 
     // MARK: - which days get a notification
 
-    func testDailyHabitProducesEveryDayInWindow() {
+    func testDailyHabitProducesEveryDayInSevenDayWindow() {
         let h = habit(schedule: .daily, createdAt: date(2026, 1, 1))
         let days = ReminderPlanner.daysWithAnyHabitDue(
-            [h], from: date(2026, 11, 29), days: 14, calendar: calendar
+            [h], from: date(2026, 11, 29), calendar: calendar
         )
-        XCTAssertEqual(days.count, 14)
+        XCTAssertEqual(days.count, 7)
         XCTAssertEqual(days.first, date(2026, 11, 29))
-        XCTAssertEqual(days.last, date(2026, 12, 12))
+        XCTAssertEqual(days.last, date(2026, 12, 5))
     }
 
     func testWeekdaysHabitSkipsWeekends() {
         let h = habit(schedule: .weekdays, createdAt: date(2026, 1, 1))
         let days = ReminderPlanner.daysWithAnyHabitDue(
-            [h], from: date(2026, 11, 29), days: 14, calendar: calendar
+            [h], from: date(2026, 11, 29), calendar: calendar
         )
-        // Nov 29 Sun (skip), Nov 30 Mon…Dec 4 Fri (5), Dec 5-6 weekend (skip),
-        // Dec 7 Mon…Dec 11 Fri (5), Dec 12 Sat (skip) → 10 weekdays.
-        XCTAssertEqual(days.count, 10)
+        // Nov 29 Sun (skip), Nov 30 Mon…Dec 4 Fri (5), Dec 5 Sat (skip) → 5.
+        XCTAssertEqual(days.count, 5)
         XCTAssertFalse(days.contains(date(2026, 11, 29))) // Sunday
         XCTAssertTrue(days.contains(date(2026, 11, 30)))  // Monday
         XCTAssertTrue(days.contains(date(2026, 12, 4)))   // Friday
         XCTAssertFalse(days.contains(date(2026, 12, 5)))  // Saturday
-        XCTAssertFalse(days.contains(date(2026, 12, 6)))  // Sunday
     }
 
     func testPausedHabitContributesNothing() {
@@ -71,38 +69,37 @@ final class ReminderPlannerTests: XCTestCase {
             pausedAt: date(2026, 11, 1)
         )
         let days = ReminderPlanner.daysWithAnyHabitDue(
-            [h], from: date(2026, 11, 29), days: 14, calendar: calendar
+            [h], from: date(2026, 11, 29), calendar: calendar
         )
         XCTAssertTrue(days.isEmpty, "A paused habit never shows up on any day")
     }
 
     func testHabitCreatedPartwayThroughWindow() {
-        let h = habit(schedule: .daily, createdAt: date(2026, 12, 5))
+        let h = habit(schedule: .daily, createdAt: date(2026, 12, 2))
         let days = ReminderPlanner.daysWithAnyHabitDue(
-            [h], from: date(2026, 11, 29), days: 14, calendar: calendar
+            [h], from: date(2026, 11, 29), calendar: calendar
         )
-        // Dec 5 … Dec 12 = 8 days.
-        XCTAssertEqual(days.count, 8)
-        XCTAssertFalse(days.contains(date(2026, 12, 4)))
-        XCTAssertTrue(days.contains(date(2026, 12, 5)))
+        // Dec 2 … Dec 5 = 4 days inside the 7-day window.
+        XCTAssertEqual(days.count, 4)
+        XCTAssertFalse(days.contains(date(2026, 12, 1)))
+        XCTAssertTrue(days.contains(date(2026, 12, 2)))
     }
 
     func testUnionAcrossHabitsDoesNotDoubleCount() {
         let weekdays = habit(name: "wd", schedule: .weekdays, createdAt: date(2026, 1, 1))
         let saturdays = habit(name: "sat", schedule: .weekly([.saturday]), createdAt: date(2026, 1, 1))
         let days = ReminderPlanner.daysWithAnyHabitDue(
-            [weekdays, saturdays], from: date(2026, 11, 29), days: 14, calendar: calendar
+            [weekdays, saturdays], from: date(2026, 11, 29), calendar: calendar
         )
-        // 10 weekdays + 2 Saturdays (Dec 5, Dec 12) = 12. Sundays still skipped.
-        XCTAssertEqual(days.count, 12)
+        // 5 weekdays + 1 Saturday (Dec 5) = 6. Sunday Nov 29 still skipped.
+        XCTAssertEqual(days.count, 6)
         XCTAssertFalse(days.contains(date(2026, 11, 29)))
         XCTAssertTrue(days.contains(date(2026, 12, 5)))
-        XCTAssertTrue(days.contains(date(2026, 12, 12)))
     }
 
     func testNoHabitsGivesEmpty() {
         let days = ReminderPlanner.daysWithAnyHabitDue(
-            [], from: date(2026, 11, 29), days: 14, calendar: calendar
+            [], from: date(2026, 11, 29), calendar: calendar
         )
         XCTAssertTrue(days.isEmpty)
     }
@@ -113,17 +110,6 @@ final class ReminderPlannerTests: XCTestCase {
             [h], from: date(2026, 11, 29), days: 3, calendar: calendar
         )
         XCTAssertEqual(days, [date(2026, 11, 29), date(2026, 11, 30), date(2026, 12, 1)])
-    }
-
-    // MARK: - count in the text
-
-    func testNotificationBodySingular() {
-        XCTAssertEqual(ReminderPlanner.notificationBody(dueCount: 1), "1 quick card for today.")
-    }
-
-    func testNotificationBodyPlural() {
-        XCTAssertEqual(ReminderPlanner.notificationBody(dueCount: 2), "2 quick cards for today.")
-        XCTAssertEqual(ReminderPlanner.notificationBody(dueCount: 7), "7 quick cards for today.")
     }
 
     // MARK: - due count on a specific day
@@ -148,6 +134,41 @@ final class ReminderPlannerTests: XCTestCase {
         XCTAssertEqual(
             ReminderPlanner.dueCount(on: today, habits: [active, paused], calendar: calendar),
             1
+        )
+    }
+
+    // MARK: - morning body (SPEC §3)
+
+    func testMorningBodyListsHabitsInOrder() {
+        XCTAssertEqual(
+            ReminderPlanner.morningBody(
+                dueCount: 4,
+                habitNames: ["Walk", "Water", "Read", "Phone down at 10"]
+            ),
+            "4 on today: Walk, Water, Read, Phone down at 10."
+        )
+    }
+
+    func testMorningBodyWithOneHabit() {
+        XCTAssertEqual(
+            ReminderPlanner.morningBody(dueCount: 1, habitNames: ["Walk"]),
+            "1 on today: Walk."
+        )
+    }
+
+    // MARK: - evening body (SPEC §3)
+
+    func testEveningBodySingular() {
+        XCTAssertEqual(
+            ReminderPlanner.eveningBody(dueCount: 1),
+            "Check-in's open. 1 question. Be honest, we can tell."
+        )
+    }
+
+    func testEveningBodyPlural() {
+        XCTAssertEqual(
+            ReminderPlanner.eveningBody(dueCount: 5),
+            "Check-in's open. 5 questions. Be honest, we can tell."
         )
     }
 }

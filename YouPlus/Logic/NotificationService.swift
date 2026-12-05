@@ -2,8 +2,9 @@ import Foundation
 import Observation
 import UserNotifications
 
-/// Owns the iOS notification side: permission state, 14-day scheduling,
-/// cleaning up stale requests. UI call sites go through `ReminderCoordinator`.
+/// Owns the iOS notification side: permission state, 7-day scheduling of both
+/// the morning heads-up and the evening check-in, cleaning up stale requests.
+/// UI call sites go through `ReminderCoordinator`.
 @MainActor
 @Observable
 final class NotificationService {
@@ -11,7 +12,8 @@ final class NotificationService {
     private init() {}
 
     private let askedDefaultsKey = "YouPlus.hasRequestedNotificationPermission.v1"
-    private let identifierPrefix = "youplus.checkin"
+    static let morningPrefix = "youplus.morning"
+    static let eveningPrefix = "youplus.evening"
 
     private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
 
@@ -35,19 +37,28 @@ final class NotificationService {
         await refreshAuthorizationStatus()
     }
 
-    /// Cancel pending reminders and schedule the next `days` days' worth of
-    /// days that have at least one habit due, at `checkInTime` each day.
+    /// Cancel pending reminders and schedule morning + evening reminders for
+    /// the next `days` days on which at least one habit is due (SPEC §3
+    /// "Notifications"). Morning is skipped when the switch is off; both are
+    /// skipped if their fire time is already in the past.
     func reschedule(
         habits: [Habit],
         checkInTime: Int,
+        morningOn: Bool,
+        morningTime: Int,
         now: Date = .now,
-        days: Int = 14,
+        days: Int = 7,
         calendar: Calendar = .current
     ) async {
         await refreshAuthorizationStatus()
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
-        let staleIDs = pending.filter { $0.identifier.hasPrefix(identifierPrefix) }.map(\.identifier)
+        let staleIDs = pending
+            .filter {
+                $0.identifier.hasPrefix(Self.morningPrefix)
+                    || $0.identifier.hasPrefix(Self.eveningPrefix)
+            }
+            .map(\.identifier)
         if !staleIDs.isEmpty {
             center.removePendingNotificationRequests(withIdentifiers: staleIDs)
         }
@@ -59,33 +70,130 @@ final class NotificationService {
         let dueDays = ReminderPlanner.daysWithAnyHabitDue(
             habits, from: now, days: days, calendar: calendar
         )
-        let hour = checkInTime / 60
-        let minute = checkInTime % 60
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
+        let dateFormatter = Self.dayIdentifierFormatter
 
         for day in dueDays {
-            let count = ReminderPlanner.dueCount(on: day, habits: habits, calendar: calendar)
-            guard count > 0 else { continue }
-            var comps = calendar.dateComponents([.year, .month, .day], from: day)
-            comps.hour = hour
-            comps.minute = minute
-            guard let fireDate = calendar.date(from: comps), fireDate > now else { continue }
+            let dueHabits = TodayFilter.habitsDueToday(habits, on: day, calendar: calendar)
+            guard !dueHabits.isEmpty else { continue }
+            let count = dueHabits.count
 
-            let content = UNMutableNotificationContent()
-            content.title = "You+"
-            content.body = ReminderPlanner.notificationBody(dueCount: count)
-            content.sound = .default
-            content.categoryIdentifier = identifierPrefix
-
-            let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
-            let request = UNNotificationRequest(
-                identifier: "\(identifierPrefix).\(formatter.string(from: day))",
-                content: content,
-                trigger: trigger
+            // Evening — always scheduled per SPEC §3 (the main reminder).
+            await scheduleIfFuture(
+                identifier: "\(Self.eveningPrefix).\(dateFormatter.string(from: day))",
+                body: ReminderPlanner.eveningBody(dueCount: count),
+                day: day,
+                minutesOfDay: checkInTime,
+                now: now,
+                calendar: calendar,
+                center: center
             )
-            try? await center.add(request)
+
+            // Morning — only when the user wants the heads-up.
+            if morningOn {
+                await scheduleIfFuture(
+                    identifier: "\(Self.morningPrefix).\(dateFormatter.string(from: day))",
+                    body: ReminderPlanner.morningBody(
+                        dueCount: count, habitNames: dueHabits.map(\.name)
+                    ),
+                    day: day,
+                    minutesOfDay: morningTime,
+                    now: now,
+                    calendar: calendar,
+                    center: center
+                )
+            }
         }
     }
+
+    /// Fires both notifications 5 seconds from now, so the Developer-tools
+    /// row can preview what the lock screen looks like without waiting until
+    /// 8 am / 9:30 pm.
+    func sendTestNotifications(
+        habits: [Habit],
+        morningOffsetSeconds: TimeInterval = 5,
+        eveningOffsetSeconds: TimeInterval = 7
+    ) async {
+        await refreshAuthorizationStatus()
+        guard authorizationStatus == .authorized || authorizationStatus == .provisional else {
+            return
+        }
+        let center = UNUserNotificationCenter.current()
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+
+        let dueHabits = TodayFilter.habitsDueToday(habits, on: today, calendar: calendar)
+        let names: [String] = dueHabits.isEmpty
+            ? ["Walk", "Water", "Read"]
+            : dueHabits.map(\.name)
+        let count = dueHabits.isEmpty ? names.count : dueHabits.count
+
+        let morning = makeContent(
+            body: ReminderPlanner.morningBody(dueCount: count, habitNames: names)
+        )
+        morning.categoryIdentifier = Self.morningPrefix
+        let evening = makeContent(
+            body: ReminderPlanner.eveningBody(dueCount: count)
+        )
+        evening.categoryIdentifier = Self.eveningPrefix
+
+        let morningReq = UNNotificationRequest(
+            identifier: "youplus.test.morning.\(UUID().uuidString)",
+            content: morning,
+            trigger: UNTimeIntervalNotificationTrigger(
+                timeInterval: max(1, morningOffsetSeconds), repeats: false
+            )
+        )
+        let eveningReq = UNNotificationRequest(
+            identifier: "youplus.test.evening.\(UUID().uuidString)",
+            content: evening,
+            trigger: UNTimeIntervalNotificationTrigger(
+                timeInterval: max(1, eveningOffsetSeconds), repeats: false
+            )
+        )
+        try? await center.add(morningReq)
+        try? await center.add(eveningReq)
+    }
+
+    // MARK: - internals
+
+    private func scheduleIfFuture(
+        identifier: String,
+        body: String,
+        day: Date,
+        minutesOfDay: Int,
+        now: Date,
+        calendar: Calendar,
+        center: UNUserNotificationCenter
+    ) async {
+        var comps = calendar.dateComponents([.year, .month, .day], from: day)
+        comps.hour = minutesOfDay / 60
+        comps.minute = minutesOfDay % 60
+        guard let fireDate = calendar.date(from: comps), fireDate > now else { return }
+
+        let content = makeContent(body: body)
+        content.categoryIdentifier = identifier.hasPrefix(Self.morningPrefix)
+            ? Self.morningPrefix
+            : Self.eveningPrefix
+
+        let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+        let request = UNNotificationRequest(
+            identifier: identifier, content: content, trigger: trigger
+        )
+        try? await center.add(request)
+    }
+
+    private func makeContent(body: String) -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = "You+"
+        content.body = body
+        content.sound = .default
+        return content
+    }
+
+    private static let dayIdentifierFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
 }

@@ -38,6 +38,17 @@ struct DeveloperSection: View {
             Divider().overlay(Color.track).padding(.top, 16)
 
             DevRow(
+                icon: "bell.badge",
+                title: "Send test notifications",
+                subtitle: "Fires morning + evening 5 seconds from now",
+                subtitleColor: Color.textTertiary
+            ) {
+                performSendTestNotifications()
+            }
+
+            Divider().overlay(Color.track)
+
+            DevRow(
                 icon: "arrow.counterclockwise",
                 title: "Delete last check-in",
                 subtitle: lastDaySubtitle,
@@ -128,6 +139,14 @@ struct DeveloperSection: View {
         resultMessage = n == 0
             ? "No check-ins to delete."
             : "Deleted every answer (\(n))."
+    }
+
+    private func performSendTestNotifications() {
+        Task {
+            await NotificationService.shared.requestPermissionIfNeeded()
+            await ReminderCoordinator.sendTestNotificationsFromContext(modelContext)
+        }
+        resultMessage = "Morning + evening notifications fire in a few seconds."
     }
 
     private static let dayFormatter: DateFormatter = {
