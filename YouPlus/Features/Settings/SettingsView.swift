@@ -34,6 +34,9 @@ struct SettingsView: View {
                     appearanceSection(settings: settings)
                         .padding(.top, 36)
                         .padding(.horizontal, Spacing.screenSide)
+                    roastSection(settings: settings)
+                        .padding(.top, 36)
+                        .padding(.horizontal, Spacing.screenSide)
                     dataSection(settings: settings)
                         .padding(.top, 36)
                         .padding(.horizontal, Spacing.screenSide)
@@ -185,6 +188,70 @@ struct SettingsView: View {
                 .font(.small)
                 .foregroundStyle(Color.textTertiary)
                 .padding(.top, 10)
+        }
+    }
+
+    private func roastSection(settings: AppSettings) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionLabel(text: "Roast mode")
+                .padding(.bottom, 12)
+            RoastLevelPicker(
+                level: Binding(
+                    get: { settings.roastLevel },
+                    set: { settings.roastLevel = $0; try? modelContext.save() }
+                )
+            )
+            Text(settings.roastLevel.sampleLine)
+                .font(AppFont.body(14))
+                .foregroundStyle(Color.textSecondary)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+
+            Divider().overlay(Color.track).padding(.top, 12)
+
+            Toggle(isOn: Binding(
+                get: { settings.isRoastGIFsOn },
+                set: { settings.isRoastGIFsOn = $0; try? modelContext.save() }
+            )) {
+                Text("GIFs with roasts")
+                    .font(.bodyText)
+                    .foregroundStyle(Color.textPrimary)
+            }
+            .tint(Color.did)
+            .frame(minHeight: 60)
+            .disabled(!settings.roastLevel.isOn)
+            .opacity(settings.roastLevel.isOn ? 1 : 0.4)
+
+            Divider().overlay(Color.track)
+
+            // Roast writer row — stub: the key screen ships later (SPEC §8).
+            // Tapping does nothing yet; the subtitle keeps the user grounded
+            // that built-in roasts work with no setup.
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Roast writer")
+                        .font(.bodyText)
+                        .foregroundStyle(Color.textPrimary)
+                    Text("Not connected · using built-in roasts")
+                        .font(.small)
+                        .foregroundStyle(Color.textTertiary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.textTertiary.opacity(0.6))
+            }
+            .frame(minHeight: 60)
+            .accessibilityLabel("Roast writer. Not connected, using built-in roasts.")
+            .accessibilityHint("Coming soon.")
+
+            Text("Roasts your habits, never you. Habit names and answers are sent to the AI to write them; nothing else leaves your phone. No connection? You get built-in roasts.")
+                .font(.small)
+                .foregroundStyle(Color.textTertiary)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
         }
     }
 
@@ -360,14 +427,6 @@ private struct DataRow: View {
 private struct ExportFile: Identifiable {
     let id = UUID()
     let url: URL
-}
-
-private struct ShareSheet: UIViewControllerRepresentable {
-    let items: [Any]
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
-    }
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 #if DEBUG

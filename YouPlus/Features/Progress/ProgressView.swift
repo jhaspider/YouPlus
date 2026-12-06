@@ -11,9 +11,14 @@ import SwiftData
 struct ProgressTabView: View {
     @Query(sort: \Habit.sortOrder) private var habits: [Habit]
     @Query(sort: \Answer.day) private var answers: [Answer]
+    @Query private var settingsList: [AppSettings]
     @State private var period: ProgressPeriod = .week
     @State private var selectedIndex: Int = 0
     @State private var hasPinnedInitialSelection = false
+
+    private var roastLevel: RoastLevel {
+        settingsList.first?.roastLevel ?? .spicy
+    }
 
     var body: some View {
         // Live tick so the % and chart re-settle across midnight and around
@@ -101,6 +106,9 @@ struct ProgressTabView: View {
             )
             .padding(.top, 10)
 
+            whereYouAreHeaded(now: now, calendar: calendar)
+                .padding(.top, 28)
+
             byHabit(now: now, calendar: calendar)
                 .padding(.top, 30)
         }
@@ -168,6 +176,39 @@ struct ProgressTabView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Selected: \(formatted.title), \(formatted.detail)")
         }
+    }
+
+    // MARK: - where you're headed
+
+    @ViewBuilder
+    private func whereYouAreHeaded(now: Date, calendar: Calendar) -> some View {
+        let summary = Projection.summary(
+            habits: habits, answers: answers, today: now, calendar: calendar
+        )
+        let projectionLine = Projection.plainLine(summary: summary, calendar: calendar)
+        WhereYouAreHeadedCard(
+            projectionLine: projectionLine,
+            roastLine: roastLevel.isOn ? roastLineForProgress(now: now, calendar: calendar) : nil
+        )
+    }
+
+    /// Progress reuses "today's" roast seed so the card stays stable across a
+    /// day (SPEC §8: "refresh at most once a day") without needing persistence.
+    private func roastLineForProgress(now: Date, calendar: Calendar) -> String {
+        let dueHabits = TodayFilter.habitsDueToday(habits, on: now, calendar: calendar)
+        let todayStart = calendar.startOfDay(for: now)
+        let todayAnswers = answers.filter {
+            calendar.startOfDay(for: $0.day) == todayStart
+        }
+        let tonightDid = todayAnswers.filter { $0.value == .did }.count
+        let tonightDue = max(dueHabits.count, todayAnswers.count)
+        let context = RoastContextBuilder.make(
+            habits: habits, answers: answers,
+            tonightDid: tonightDid, tonightDue: tonightDue,
+            today: now, calendar: calendar
+        )
+        let seed = calendar.ordinality(of: .day, in: .year, for: now) ?? 1
+        return RoastLines.pick(level: roastLevel, context: context, seed: seed)
     }
 
     // MARK: - by habit

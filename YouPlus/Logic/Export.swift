@@ -35,6 +35,8 @@ struct SettingsDTO: Codable, Equatable {
     /// Optional for backward compatibility with older v1 exports.
     var morningOn: Bool?
     var morningTime: Int?
+    var roastLevel: RoastLevel?
+    var roastGIFs: Bool?
 }
 
 struct ExportDocument: Codable, Equatable {
@@ -64,7 +66,9 @@ enum Export {
                 appearance: .system,
                 lastExportedAt: nil,
                 morningOn: true,
-                morningTime: 8 * 60
+                morningTime: 8 * 60,
+                roastLevel: .spicy,
+                roastGIFs: true
             )
         )
     }
@@ -169,7 +173,9 @@ private extension SettingsDTO {
             appearance: settings.appearance,
             lastExportedAt: settings.lastExportedAt,
             morningOn: settings.isMorningOn,
-            morningTime: settings.morningTime
+            morningTime: settings.morningTime,
+            roastLevel: settings.roastLevel,
+            roastGIFs: settings.isRoastGIFsOn
         )
     }
 
@@ -179,7 +185,9 @@ private extension SettingsDTO {
             appearance: appearance,
             lastExportedAt: lastExportedAt,
             morningOn: morningOn ?? true,
-            morningTime: morningTime ?? (8 * 60)
+            morningTime: morningTime ?? (8 * 60),
+            roastLevel: roastLevel ?? .spicy,
+            roastGIFs: roastGIFs ?? true
         )
     }
 }
