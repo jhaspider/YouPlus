@@ -46,6 +46,9 @@ final class NotificationService {
         checkInTime: Int,
         morningOn: Bool,
         morningTime: Int,
+        morningOverride: String? = nil,
+        eveningOverride: String? = nil,
+        overrideDay: Date? = nil,
         now: Date = .now,
         days: Int = 7,
         calendar: Calendar = .current
@@ -72,15 +75,21 @@ final class NotificationService {
         )
         let dateFormatter = Self.dayIdentifierFormatter
 
+        let overrideDayStart = overrideDay.map { calendar.startOfDay(for: $0) }
+
         for day in dueDays {
             let dueHabits = TodayFilter.habitsDueToday(habits, on: day, calendar: calendar)
             guard !dueHabits.isEmpty else { continue }
             let count = dueHabits.count
+            let dayStart = calendar.startOfDay(for: day)
+            let useOverride = overrideDayStart == dayStart
 
             // Evening — always scheduled per SPEC §3 (the main reminder).
+            let eveningBody = (useOverride ? eveningOverride : nil)
+                ?? ReminderPlanner.eveningBody(dueCount: count)
             await scheduleIfFuture(
                 identifier: "\(Self.eveningPrefix).\(dateFormatter.string(from: day))",
-                body: ReminderPlanner.eveningBody(dueCount: count),
+                body: eveningBody,
                 day: day,
                 minutesOfDay: checkInTime,
                 now: now,
@@ -90,11 +99,13 @@ final class NotificationService {
 
             // Morning — only when the user wants the heads-up.
             if morningOn {
+                let morningBody = (useOverride ? morningOverride : nil)
+                    ?? ReminderPlanner.morningBody(
+                        dueCount: count, habitNames: dueHabits.map(\.name)
+                    )
                 await scheduleIfFuture(
                     identifier: "\(Self.morningPrefix).\(dateFormatter.string(from: day))",
-                    body: ReminderPlanner.morningBody(
-                        dueCount: count, habitNames: dueHabits.map(\.name)
-                    ),
+                    body: morningBody,
                     day: day,
                     minutesOfDay: morningTime,
                     now: now,

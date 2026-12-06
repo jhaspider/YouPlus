@@ -13,6 +13,8 @@ struct CheckInView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Query(sort: \Habit.sortOrder) private var allHabits: [Habit]
+    @Query private var allAnswers: [Answer]
 
     @State private var session: CheckInSession
     @State private var dragX: CGFloat = 0
@@ -21,6 +23,7 @@ struct CheckInView: View {
     @State private var isAnswering = false
     @State private var showDone = false
     @State private var showChangeAnswer = false
+    @State private var roastReply: RoastReply?
 
     /// The calendar day the "Change an answer" sheet edits when opened from
     /// Day done. Defaults to today (the sameDay cards' target); previousDay
@@ -42,6 +45,7 @@ struct CheckInView: View {
                 DayDoneView(
                     didCount: session.didCount,
                     total: session.cards.count,
+                    reply: roastReply,
                     onDone: {
                         NotificationCenter.default.post(name: .youPlusGoToProgress, object: nil)
                         dismiss()
@@ -259,6 +263,25 @@ struct CheckInView: View {
         isAnswering = false
         if session.isComplete {
             showDone = true
+            kickOffRoastWriter()
+        }
+    }
+
+    /// SPEC §8: one request right after each check-in. The app is in the
+    /// foreground here so we get a 4-second window; built-in fallbacks
+    /// cover any failure path.
+    private func kickOffRoastWriter() {
+        let didCount = session.didCount
+        let total = session.cards.count
+        Task { @MainActor in
+            let reply = await RoastWriter.afterCheckIn(
+                habits: allHabits,
+                answers: allAnswers,
+                tonightDid: didCount,
+                tonightDue: total,
+                context: modelContext
+            )
+            self.roastReply = reply
         }
     }
 

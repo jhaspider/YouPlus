@@ -69,6 +69,19 @@ final class AppSettings {
     /// GIFs toggle. Optional for migration; read `isRoastGIFsOn`
     /// (defaults to true, SPEC §2).
     var roastGIFsStored: Bool?
+    /// Latest roast-writer reply JSON, kept for same-day reuse on Progress
+    /// (SPEC §8: "refresh at most once a day"). Not exported.
+    var latestRoastReplyJSON: String?
+    /// Start-of-day the latest reply was generated for. Used to decide
+    /// whether to keep or re-fetch.
+    var latestRoastReplyDay: Date?
+    /// Tomorrow's morning body override from the latest reply. Falls back
+    /// to `ReminderPlanner.morningBody(...)` when nil or stale.
+    var pendingMorningOverride: String?
+    /// Tomorrow's evening body override from the latest reply.
+    var pendingEveningOverride: String?
+    /// Start-of-day the overrides are valid for (tomorrow when set).
+    var pendingOverrideDay: Date?
 
     init(
         checkInTime: Int = 21 * 60 + 30,

@@ -1,18 +1,39 @@
 import SwiftUI
 
 /// SPEC §4 "Day done" · roast card. Level tag in the Missed colour, the roast
-/// line in Space Grotesk 20, then **Roast me harder** (bumps a level) and
-/// **Share** (share sheet with the roast text). No GIF yet — that waits for
-/// the Roast writer + GIPHY integration (SPEC §8 "later").
+/// line in Space Grotesk 20, **Roast me harder** (bumps a level) and
+/// **Share** (share sheet with the roast text + GIF). Shows the GIPHY GIF on
+/// top when `gifData` is present; Reduce Motion renders just the first frame
+/// (SPEC §8).
 struct RoastCard: View {
     let level: RoastLevel
     let roastLine: String
+    /// Animated-GIF bytes. Nil when GIFs are off, there's no GIPHY key, no
+    /// result, or the download failed — the card renders fine without one.
+    let gifData: Data?
+    /// Required GIPHY attribution ("Powered by GIPHY"). Shown under the GIF.
+    let gifAttribution: String?
     let isKindSwitch: Bool
     let onRoastHarder: () -> Void
     let onShare: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if let gifData {
+                AnimatedGIFView(data: gifData, playsAnimation: !reduceMotion)
+                    .frame(height: 196)
+                    .frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .accessibilityLabel("Roast GIF")
+                if let gifAttribution {
+                    Text(gifAttribution)
+                        .font(.tag)
+                        .foregroundStyle(Color.textTertiary)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
             tag
             Text(roastLine)
                 .font(AppFont.display(20))
@@ -79,6 +100,8 @@ struct RoastCard: View {
     RoastCard(
         level: .spicy,
         roastLine: "Drink water: 2 of 14. Your kidneys just left you on read.",
+        gifData: nil,
+        gifAttribution: nil,
         isKindSwitch: false,
         onRoastHarder: {},
         onShare: {}
@@ -92,6 +115,8 @@ struct RoastCard: View {
     RoastCard(
         level: .savage,
         roastLine: "Drink water: 2 of 14. Bestie, you are 60% iced coffee and 40% excuses.",
+        gifData: nil,
+        gifAttribution: nil,
         isKindSwitch: false,
         onRoastHarder: {},
         onShare: {}
@@ -105,6 +130,8 @@ struct RoastCard: View {
     RoastCard(
         level: .spicy,
         roastLine: "Welcome back. One card at a time.",
+        gifData: nil,
+        gifAttribution: nil,
         isKindSwitch: true,
         onRoastHarder: {},
         onShare: {}

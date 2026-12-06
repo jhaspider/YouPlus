@@ -180,16 +180,35 @@ struct ProgressTabView: View {
 
     // MARK: - where you're headed
 
-    @ViewBuilder
     private func whereYouAreHeaded(now: Date, calendar: Calendar) -> some View {
-        let summary = Projection.summary(
-            habits: habits, answers: answers, today: now, calendar: calendar
-        )
-        let projectionLine = Projection.plainLine(summary: summary, calendar: calendar)
-        WhereYouAreHeadedCard(
-            projectionLine: projectionLine,
-            roastLine: roastLevel.isOn ? roastLineForProgress(now: now, calendar: calendar) : nil
-        )
+        // SPEC §8: "Progress reuses the latest projection and roast; refresh
+        // at most once a day." Prefer the cached reply when it's from today;
+        // otherwise fall back to the plain projection + RoastLines.
+        let cached = cachedReplyForToday(now: now, calendar: calendar)
+        let projectionLine: String
+        let roastLine: String?
+        if let cached {
+            projectionLine = cached.projection
+            roastLine = roastLevel.isOn ? cached.roast : nil
+        } else {
+            let summary = Projection.summary(
+                habits: habits, answers: answers, today: now, calendar: calendar
+            )
+            projectionLine = Projection.plainLine(summary: summary, calendar: calendar)
+            roastLine = roastLevel.isOn ? roastLineForProgress(now: now, calendar: calendar) : nil
+        }
+        return WhereYouAreHeadedCard(projectionLine: projectionLine, roastLine: roastLine)
+    }
+
+    private func cachedReplyForToday(now: Date, calendar: Calendar) -> RoastReply? {
+        guard let settings = settingsList.first,
+              let day = settings.latestRoastReplyDay,
+              let json = settings.latestRoastReplyJSON
+        else { return nil }
+        guard calendar.startOfDay(for: day) == calendar.startOfDay(for: now) else {
+            return nil
+        }
+        return RoastReply.decode(from: json)
     }
 
     /// Progress reuses "today's" roast seed so the card stays stable across a

@@ -18,6 +18,7 @@ struct SettingsView: View {
     @State private var pendingImportURL: URL?
     @State private var importError: String?
     @State private var showJustSaved = false
+    @State private var claudeKeyPresent: Bool = KeychainStore.hasValue(for: .claudeAPIKey)
 
     var body: some View {
         let settings = resolvedSettings()
@@ -169,6 +170,16 @@ struct SettingsView: View {
         }
     }
 
+    private var roastWriterStatusText: String {
+        claudeKeyPresent
+            ? "Claude · connected"
+            : "Not connected · using built-in roasts"
+    }
+
+    private var roastWriterStatusColor: Color {
+        claudeKeyPresent ? Color.did : Color.textTertiary
+    }
+
     private func rescheduleReminders() {
         try? modelContext.save()
         Task { await ReminderCoordinator.rescheduleFromContext(modelContext) }
@@ -225,26 +236,31 @@ struct SettingsView: View {
 
             Divider().overlay(Color.track)
 
-            // Roast writer row — stub: the key screen ships later (SPEC §8).
-            // Tapping does nothing yet; the subtitle keeps the user grounded
-            // that built-in roasts work with no setup.
-            HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Roast writer")
-                        .font(.bodyText)
-                        .foregroundStyle(Color.textPrimary)
-                    Text("Not connected · using built-in roasts")
-                        .font(.small)
-                        .foregroundStyle(Color.textTertiary)
+            NavigationLink {
+                RoastWriterScreen()
+                    .onDisappear {
+                        claudeKeyPresent = KeychainStore.hasValue(for: .claudeAPIKey)
+                    }
+            } label: {
+                HStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Roast writer")
+                            .font(.bodyText)
+                            .foregroundStyle(Color.textPrimary)
+                        Text(roastWriterStatusText)
+                            .font(.small)
+                            .foregroundStyle(roastWriterStatusColor)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Color.textTertiary.opacity(0.6))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color.textTertiary.opacity(0.6))
+                .frame(minHeight: 60)
+                .contentShape(Rectangle())
             }
-            .frame(minHeight: 60)
-            .accessibilityLabel("Roast writer. Not connected, using built-in roasts.")
-            .accessibilityHint("Coming soon.")
+            .buttonStyle(.plain)
+            .accessibilityLabel("Roast writer, \(roastWriterStatusText)")
 
             Text("Roasts your habits, never you. Habit names and answers are sent to the AI to write them; nothing else leaves your phone. No connection? You get built-in roasts.")
                 .font(.small)

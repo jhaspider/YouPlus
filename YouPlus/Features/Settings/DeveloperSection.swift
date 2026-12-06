@@ -11,6 +11,7 @@ struct DeveloperSection: View {
 
     @State private var showDeleteLastConfirm = false
     @State private var showDeleteAllConfirm = false
+    @State private var showRoastPreview = false
     @State private var resultMessage: String?
 
     var body: some View {
@@ -44,6 +45,19 @@ struct DeveloperSection: View {
                 subtitleColor: Color.textTertiary
             ) {
                 performSendTestNotifications()
+            }
+
+            Divider().overlay(Color.track)
+
+            DevRow(
+                icon: "flame",
+                title: "Roast preview",
+                subtitle: KeychainStore.hasValue(for: .claudeAPIKey)
+                    ? "Generate a roast from current data"
+                    : "Needs a Claude key in Settings → Roast writer",
+                subtitleColor: Color.textTertiary
+            ) {
+                showRoastPreview = true
             }
 
             Divider().overlay(Color.track)
@@ -103,6 +117,9 @@ struct DeveloperSection: View {
             Button("OK", role: .cancel) { resultMessage = nil }
         } message: {
             Text(resultMessage ?? "")
+        }
+        .sheet(isPresented: $showRoastPreview) {
+            NavigationStack { RoastPreviewSheet() }
         }
     }
 
